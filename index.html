@@ -42,6 +42,10 @@
     .voice-caption { text-align:center; color:var(--muted); margin-top:-8px; }
     .controls { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0 24px; }
     .stage-time { justify-content:center; margin:0 0 10px; }
+    .time-control { display:inline-flex; align-items:center; gap:6px; }
+    .time-adjust { width:44px; height:44px; padding:0; border:1px solid #cbd7f4; border-radius:11px; background:var(--blue-light); color:var(--blue); font-size:1.5rem; line-height:1; touch-action:manipulation; }
+    .time-adjust:active { transform:scale(.96); }
+    .time-control input { width:70px !important; text-align:center; }
     .history-title { margin:0 0 10px; color:var(--muted); font-size:1rem; }
     .history { display:flex; flex-wrap:wrap; gap:8px; min-height:44px; align-content:flex-start; }
     .history-item { display:grid; place-items:center; min-width:92px; min-height:42px; padding:7px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:#40506a; font-size:1.35rem; font-weight:750; transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .48s ease; }
@@ -92,9 +96,15 @@
         <label class="field" for="questionCount">出題數量
           <select id="questionCount"><option value="10">10 題</option><option value="20" selected>20 題</option><option value="30">30 題</option><option value="all">範圍內全部題目</option></select>
         </label>
-        <label class="field" for="waitTime">每題思考時間
-          <input id="waitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="每題思考時間（秒）" style="width:92px;padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px"> 秒
-        </label>
+        <div class="field">
+          <label for="waitTime">每題思考時間</label>
+          <span class="time-control">
+            <button type="button" class="time-adjust" aria-label="減少 1 秒" data-time-input="waitTime" data-time-delta="-1">−</button>
+            <input id="waitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="每題思考時間（秒）" style="padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px">
+            <button type="button" class="time-adjust" aria-label="增加 1 秒" data-time-input="waitTime" data-time-delta="1">＋</button>
+          </span>
+          <span>秒</span>
+        </div>
         <button id="startBtn" class="primary">開始報題</button>
         <button id="viewLastBtn" class="quiet hidden">檢查上次題目紀錄</button>
       </div>
@@ -108,9 +118,15 @@
       </div>
       <div class="current-wrap" id="currentWrap"></div>
       <p id="voiceCaption" class="voice-caption">請聽題目，想好答案</p>
-      <label class="field stage-time" for="stageWaitTime">每題思考時間
-        <input id="stageWaitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="報題中調整每題思考時間（秒）" style="width:92px;padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px"> 秒
-      </label>
+      <div class="field stage-time">
+        <label for="stageWaitTime">每題思考時間</label>
+        <span class="time-control">
+          <button type="button" class="time-adjust" aria-label="減少 1 秒" data-time-input="stageWaitTime" data-time-delta="-1">−</button>
+          <input id="stageWaitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="報題中調整每題思考時間（秒）" style="padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px">
+          <button type="button" class="time-adjust" aria-label="增加 1 秒" data-time-input="stageWaitTime" data-time-delta="1">＋</button>
+        </span>
+        <span>秒</span>
+      </div>
       <div class="controls">
         <button id="pauseBtn" class="secondary">暫停</button>
         <button id="repeatBtn" class="quiet">🔊 重聽這題</button>
@@ -265,6 +281,12 @@
       });
       $('repeatBtn').addEventListener('click', () => { if (!paused) speakCurrent(); });
       $('restartBtn').addEventListener('click', start);
+      document.querySelectorAll('.time-adjust').forEach(button => {
+        button.addEventListener('click', () => {
+          const input = $(button.dataset.timeInput);
+          syncWaitTime((Number(input.value) || 4) + Number(button.dataset.timeDelta));
+        });
+      });
       $('waitTime').addEventListener('input', () => { $('stageWaitTime').value = $('waitTime').value; });
       $('stageWaitTime').addEventListener('input', () => { $('waitTime').value = $('stageWaitTime').value; });
       $('waitTime').addEventListener('change', () => syncWaitTime($('waitTime').value));
