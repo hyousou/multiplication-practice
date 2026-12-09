@@ -41,6 +41,7 @@
     .current-question.moving { z-index:2; transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .48s ease,border-radius .48s ease; }
     .voice-caption { text-align:center; color:var(--muted); margin-top:-8px; }
     .controls { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0 24px; }
+    .stage-time { justify-content:center; margin:0 0 10px; }
     .history-title { margin:0 0 10px; color:var(--muted); font-size:1rem; }
     .history { display:flex; flex-wrap:wrap; gap:8px; min-height:44px; align-content:flex-start; }
     .history-item { display:grid; place-items:center; min-width:92px; min-height:42px; padding:7px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:#40506a; font-size:1.35rem; font-weight:750; transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .48s ease; }
@@ -91,13 +92,13 @@
         <label class="field" for="questionCount">出題數量
           <select id="questionCount"><option value="10">10 題</option><option value="20" selected>20 題</option><option value="30">30 題</option><option value="all">範圍內全部題目</option></select>
         </label>
-        <label class="field" for="waitTime">每題答題時間
-          <input id="waitTime" type="number" value="4" min="1" max="30" step="1" style="width:92px;padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px"> 秒
+        <label class="field" for="waitTime">每題思考時間
+          <input id="waitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="每題思考時間（秒）" style="width:92px;padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px"> 秒
         </label>
         <button id="startBtn" class="primary">開始報題</button>
         <button id="viewLastBtn" class="quiet hidden">檢查上次題目紀錄</button>
       </div>
-      <p class="hint">畫面只顯示題目，不會顯示答案，也不用輸入。每題報讀後會停一下，再自動縮小收進「已出題目」。</p>
+      <p class="hint">畫面只顯示題目，不會顯示答案，也不用輸入。每題唸完後停留你設定的秒數，再自動縮小收進「已出題目」。秒數可設 1～60 秒，報題中也能調整，從下一題起採用新秒數。</p>
     </section>
 
     <section id="stage" class="card stage hidden" aria-label="乘法題目報讀區">
@@ -107,10 +108,14 @@
       </div>
       <div class="current-wrap" id="currentWrap"></div>
       <p id="voiceCaption" class="voice-caption">請聽題目，想好答案</p>
+      <label class="field stage-time" for="stageWaitTime">每題思考時間
+        <input id="stageWaitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="報題中調整每題思考時間（秒）" style="width:92px;padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px"> 秒
+      </label>
       <div class="controls">
         <button id="pauseBtn" class="secondary">暫停</button>
         <button id="repeatBtn" class="quiet">🔊 重聽這題</button>
         <button id="restartBtn" class="quiet">重新開始</button>
+        <button id="homeBtn" class="quiet">回到首頁</button>
       </div>
       <h3 class="history-title">已出題目</h3>
       <div id="history" class="history" aria-live="polite"></div>
@@ -160,7 +165,12 @@
       const saveRecord = () => { try { localStorage.setItem(storageKey, JSON.stringify(currentRecord)); } catch (e) {} };
       const readLastRecord = () => { try { return JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (e) { return null; } };
       const formatDate = value => new Date(value).toLocaleString('zh-TW', {dateStyle:'medium',timeStyle:'short'});
-      const waitDuration = () => Math.min(30, Math.max(1, Number($('waitTime').value) || 4)) * 1000;
+      const syncWaitTime = value => {
+        const seconds = Math.min(60, Math.max(1, Math.floor(Number(value) || 4)));
+        $('waitTime').value = String(seconds); $('stageWaitTime').value = String(seconds);
+        return seconds;
+      };
+      const waitDuration = () => syncWaitTime($('stageWaitTime').value) * 1000;
       const updateLastRecordButton = () => $('viewLastBtn').classList.toggle('hidden', !readLastRecord()?.questions?.length);
       const openReview = (record, returnTo) => {
         if (!record?.questions?.length) return;
@@ -239,6 +249,7 @@
         if (!ranges.length) { alert('請至少選擇一個乘法表範圍，或勾選 1 的乘法。'); return; }
         const pool = ranges.flatMap(a => Array.from({length:9}, (_,i) => ({a,b:i+1})));
         for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i],pool[j]] = [pool[j],pool[i]]; }
+        syncWaitTime($('waitTime').value);
         const setting = $('questionCount').value;
         questions = pool.slice(0, setting === 'all' ? pool.length : Math.min(Number(setting), pool.length));
         currentRecord = {createdAt:new Date().toISOString(),completed:false,questions:questions.map(q => ({a:q.a,b:q.b}))};
@@ -254,6 +265,19 @@
       });
       $('repeatBtn').addEventListener('click', () => { if (!paused) speakCurrent(); });
       $('restartBtn').addEventListener('click', start);
+      $('waitTime').addEventListener('input', () => { $('stageWaitTime').value = $('waitTime').value; });
+      $('stageWaitTime').addEventListener('input', () => { $('waitTime').value = $('stageWaitTime').value; });
+      $('waitTime').addEventListener('change', () => syncWaitTime($('waitTime').value));
+      $('stageWaitTime').addEventListener('change', () => syncWaitTime($('stageWaitTime').value));
+      $('homeBtn').addEventListener('click', () => {
+        clearTimeout(timer); cancelSpeech(); paused = false;
+        if (currentRecord && index >= 0 && !currentRecord.completed) {
+          currentRecord.questions = currentRecord.questions.slice(0, index + 1);
+          currentRecord.stoppedAt = new Date().toISOString(); saveRecord();
+        }
+        $('pauseBtn').textContent = '暫停'; $('currentWrap').replaceChildren();
+        updateLastRecordButton(); show('setup'); window.scrollTo({top:0,behavior:'smooth'});
+      });
       $('againBtn').addEventListener('click', () => { show('setup'); window.scrollTo({top:0,behavior:'smooth'}); });
       $('checkBtn').addEventListener('click', () => openReview(currentRecord || readLastRecord(), 'done'));
       $('viewLastBtn').addEventListener('click', () => openReview(readLastRecord(), 'setup'));
