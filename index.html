@@ -37,6 +37,7 @@
     .progress { color:var(--muted); font-weight:700; white-space:nowrap; }
     .current-wrap { display:grid; place-items:center; min-height:250px; margin:12px 0 18px; }
     .current-question { display:grid; place-items:center; width:min(100%,820px); min-height:225px; padding:24px; border:2px solid #dbe4ff; border-radius:24px; background:linear-gradient(135deg,#f7f9ff,#edf2ff); font-size:clamp(4rem,17vw,10rem); font-weight:850; line-height:1.1; letter-spacing:.035em; text-align:center; box-shadow:0 12px 36px #3159c91b; transform-origin:center; transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .42s ease,box-shadow .25s ease; }
+    .current-question.audio-first { visibility:hidden; }
     .current-question.speaking { box-shadow:0 0 0 7px #3159c91a,0 12px 36px #3159c92a; }
     .current-question.moving { z-index:2; transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .48s ease,border-radius .48s ease; }
     .voice-caption { text-align:center; color:var(--muted); margin-top:-8px; }
@@ -89,10 +90,11 @@
       <h2 id="setup-title">選擇練習範圍</h2>
       <div class="range-option" style="display:inline-block;margin:0 0 10px">
         <input type="checkbox" id="includeOnes" checked>
-        <label for="includeOnes">出題包含 1 的乘法（1 × 1～9）</label>
+        <label for="includeOnes">出題包含 1 的乘法（1×1～9、2～9×1）</label>
       </div>
       <div id="rangeGrid" class="range-grid" aria-label="選擇乘法表範圍（2～9）"></div>
       <div class="settings">
+        <div class="field speech-rate-control"><label for="speechRate">語速</label><input id="speechRate" type="range" min="0.6" max="1.4" step="0.1" value="0.9" aria-label="語音速度"><output id="speechRateValue">0.9×</output></div>
         <label class="field" for="questionCount">出題數量
           <select id="questionCount"><option value="10">10 題</option><option value="20" selected>20 題</option><option value="30">30 題</option><option value="all">範圍內全部題目</option></select>
         </label>
@@ -108,7 +110,7 @@
         <button id="startBtn" class="primary">開始報題</button>
         <button id="viewLastBtn" class="quiet hidden">檢查上次題目紀錄</button>
       </div>
-      <p class="hint">畫面只顯示題目，不會顯示答案，也不用輸入。每題唸完後停留你設定的秒數，再自動縮小收進「已出題目」。秒數可設 1～60 秒，報題中也能調整，從下一題起採用新秒數。</p>
+      <p class="hint">語音播完後畫面只顯示題目，不顯示答案。可調整語速與每題思考時間；每題會循環播報，時間到且當次播報完整結束後才換題。相同答案在同一回合只出現一次。</p>
     </section>
 
     <section id="stage" class="card stage hidden" aria-label="乘法題目報讀區">
@@ -127,6 +129,7 @@
         </span>
         <span>秒</span>
       </div>
+      <div class="field speech-rate-control stage-speech-rate"><label for="stageSpeechRate">語速</label><input id="stageSpeechRate" type="range" min="0.6" max="1.4" step="0.1" value="0.9" aria-label="報題中調整語音速度"><output id="stageSpeechRateValue">0.9×</output></div>
       <div class="controls">
         <button id="pauseBtn" class="secondary">暫停</button>
         <button id="repeatBtn" class="quiet">🔊 重聽這題</button>
@@ -187,6 +190,13 @@
         return seconds;
       };
       const waitDuration = () => syncWaitTime($('stageWaitTime').value) * 1000;
+      const syncSpeechRate = value => {
+        const rate = Math.min(1.4, Math.max(0.6, Math.round((Number(value) || 0.9) * 10) / 10));
+        $('speechRate').value = String(rate); $('stageSpeechRate').value = String(rate);
+        $('speechRateValue').textContent = `${rate.toFixed(1)}×`;
+        $('stageSpeechRateValue').textContent = `${rate.toFixed(1)}×`;
+        return rate;
+      };
       const updateLastRecordButton = () => $('viewLastBtn').classList.toggle('hidden', !readLastRecord()?.questions?.length);
       const openReview = (record, returnTo) => {
         if (!record?.questions?.length) return;
@@ -213,13 +223,13 @@
         if (!('speechSynthesis' in window)) { $('voiceCaption').textContent = '這個瀏覽器沒有語音功能，請改用 Chrome 或 Edge。'; return; }
         // Use the homophone 成以 as a pronunciation cue so the TTS says chéng yǐ.
         const utterance = new SpeechSynthesisUtterance(`${q.a} 成以 ${q.b}`);
-        utterance.lang = 'zh-TW'; utterance.rate = 0.88; utterance.pitch = 1;
+        utterance.lang = 'zh-TW'; utterance.rate = syncSpeechRate($('stageSpeechRate').value); utterance.pitch = 1;
         const voices = window.speechSynthesis.getVoices();
         const voice = voices.find(v => v.lang.toLowerCase() === 'zh-tw' || /taiwan|台灣|臺灣/i.test(v.name));
         if (voice) utterance.voice = voice;
         utterance.onend = () => {
           if (token !== speechToken) return;
-          if (card) card.classList.remove('speaking');
+          if (card) { card.classList.remove('speaking'); card.classList.remove('audio-first'); card.textContent = `${q.a} × ${q.b}`; }
           if (paused) return;
           if (Date.now() < questionDeadline) {
             $('voiceCaption').textContent = '完整播報後會自動重複，時間到後才換題';
@@ -263,7 +273,7 @@
           cancelSpeech(); $('doneText').textContent = `本次共報讀 ${questions.length} 題。`; show('done'); return;
         }
         updateProgress();
-        const card = document.createElement('div'); card.className = 'current-question'; card.setAttribute('aria-label', `第 ${index + 1} 題：${questions[index].a} 乘以 ${questions[index].b}`);
+        const card = document.createElement('div'); card.className = 'current-question audio-first'; card.setAttribute('aria-label', `第 ${index + 1} 題：${questions[index].a} 乘以 ${questions[index].b}`);
         card.textContent = `${questions[index].a} × ${questions[index].b}`;
         $('currentWrap').replaceChildren(card);
         questionDeadline = Date.now() + waitDuration();
@@ -275,10 +285,17 @@
         if ($('includeOnes').checked) ranges.unshift(1);
         if (!ranges.length) { alert('請至少選擇一個乘法表範圍，或勾選 1 的乘法。'); return; }
         const pool = ranges.flatMap(a => Array.from({length:9}, (_,i) => ({a,b:i+1})));
+        if ($('includeOnes').checked) pool.push(...Array.from({length:8}, (_,i) => ({a:i+2,b:1})));
         for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i],pool[j]] = [pool[j],pool[i]]; }
-        syncWaitTime($('waitTime').value);
+        const seenAnswers = new Set();
+        const uniquePool = pool.filter(q => {
+          const answer = q.a * q.b;
+          if (seenAnswers.has(answer)) return false;
+          seenAnswers.add(answer); return true;
+        });
+        syncWaitTime($('waitTime').value); syncSpeechRate($('speechRate').value);
         const setting = $('questionCount').value;
-        questions = pool.slice(0, setting === 'all' ? pool.length : Math.min(Number(setting), pool.length));
+        questions = uniquePool.slice(0, setting === 'all' ? uniquePool.length : Math.min(Number(setting), uniquePool.length));
         currentRecord = {createdAt:new Date().toISOString(),completed:false,questions:questions.map(q => ({a:q.a,b:q.b}))};
         saveRecord(); updateLastRecordButton();
         index = -1; paused = false; $('pauseBtn').textContent = '暫停'; $('history').replaceChildren();
@@ -302,6 +319,10 @@
       $('stageWaitTime').addEventListener('input', () => { $('waitTime').value = $('stageWaitTime').value; });
       $('waitTime').addEventListener('change', () => syncWaitTime($('waitTime').value));
       $('stageWaitTime').addEventListener('change', () => syncWaitTime($('stageWaitTime').value));
+      $('speechRate').addEventListener('input', () => syncSpeechRate($('speechRate').value));
+      $('stageSpeechRate').addEventListener('input', () => syncSpeechRate($('stageSpeechRate').value));
+      $('speechRate').addEventListener('change', () => syncSpeechRate($('speechRate').value));
+      $('stageSpeechRate').addEventListener('change', () => syncSpeechRate($('stageSpeechRate').value));
       $('homeBtn').addEventListener('click', () => {
         clearTimeout(timer); cancelSpeech(); paused = false;
         if (currentRecord && index >= 0 && !currentRecord.completed) {
