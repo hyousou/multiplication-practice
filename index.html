@@ -174,7 +174,7 @@
         rangeGrid.append(item);
       }
 
-      let questions = [], index = -1, paused = false, timer = null, animation = 0, speechToken = 0, currentRecord = null, reviewReturn = 'done';
+      let questions = [], index = -1, paused = false, timer = null, animation = 0, speechToken = 0, questionDeadline = 0, currentRecord = null, reviewReturn = 'done';
       const views = ['setup','stage','done','review'];
       const show = name => views.forEach(id => $(id).classList.toggle('hidden', id !== name));
       const storageKey = 'multiplication-report-last-record-v1';
@@ -220,10 +220,20 @@
         utterance.onend = () => {
           if (token !== speechToken) return;
           if (card) card.classList.remove('speaking');
-          $('voiceCaption').textContent = '想一想，下一題馬上出現';
-          if (!paused) timer = setTimeout(advance, waitDuration());
+          if (paused) return;
+          if (Date.now() < questionDeadline) {
+            $('voiceCaption').textContent = '完整播報後會自動重複，時間到後才換題';
+            timer = setTimeout(() => { if (token === speechToken && !paused) speakCurrent(); }, 180);
+          } else {
+            $('voiceCaption').textContent = '播報完成，準備換題';
+            advance();
+          }
         };
-        utterance.onerror = () => { if (token === speechToken && !paused) timer = setTimeout(advance, waitDuration()); };
+        utterance.onerror = () => {
+          if (token !== speechToken) return;
+          if (card) card.classList.remove('speaking');
+          $('voiceCaption').textContent = '播報中斷，題目保留中，可按「重聽」重新播放';
+        };
         window.speechSynthesis.speak(utterance);
       };
       const moveCurrentToHistory = () => {
@@ -256,6 +266,7 @@
         const card = document.createElement('div'); card.className = 'current-question'; card.setAttribute('aria-label', `第 ${index + 1} 題：${questions[index].a} 乘以 ${questions[index].b}`);
         card.textContent = `${questions[index].a} × ${questions[index].b}`;
         $('currentWrap').replaceChildren(card);
+        questionDeadline = Date.now() + waitDuration();
         speakCurrent();
       }
       function start() {
@@ -277,7 +288,7 @@
       $('pauseBtn').addEventListener('click', () => {
         paused = !paused;
         if (paused) { clearTimeout(timer); cancelSpeech(); $('pauseBtn').textContent = '繼續'; $('voiceCaption').textContent = '已暫停'; }
-        else { $('pauseBtn').textContent = '暫停'; speakCurrent(); }
+        else { $('pauseBtn').textContent = '暫停'; questionDeadline = Date.now() + waitDuration(); speakCurrent(); }
       });
       $('repeatBtn').addEventListener('click', () => { if (!paused) speakCurrent(); });
       $('restartBtn').addEventListener('click', start);
