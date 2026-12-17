@@ -1,351 +1,400 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f6fa">
-  <title>九九乘法報題練習</title>
-  <style>
-    :root { color-scheme:light; --ink:#17243a; --muted:#65738a; --blue:#3159c9; --blue-light:#eaf0ff; --line:#dce3ef; --paper:#fff; --bg:#f4f6fa; }
-    * { box-sizing:border-box }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
-    main { width:min(100% - 28px,980px); margin:0 auto; padding:22px 0 42px; }
-    header { text-align:center; margin:0 0 20px; }
-    h1 { margin:0; font-size:clamp(1.8rem,4vw,2.5rem); letter-spacing:.04em; }
-    .subtitle { margin:6px 0 0; color:var(--muted); font-size:1.05rem; }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:0 8px 28px #1c31500b; }
-    .setup h2,.stage h2 { margin:0 0 14px; font-size:1.25rem; }
-    .range-grid { display:grid; grid-template-columns:repeat(9,minmax(45px,1fr)); gap:8px; }
-    .range-option { position:relative; }
-    .range-option input { position:absolute; opacity:0; inset:0; }
-    .range-option label { display:grid; place-items:center; min-height:48px; border:2px solid var(--line); border-radius:12px; font-size:1.1rem; font-weight:750; cursor:pointer; user-select:none; }
-    .range-option input:checked + label { background:var(--blue-light); border-color:var(--blue); color:var(--blue); }
-    .range-option input:focus-visible + label { outline:3px solid #f0b429; outline-offset:2px; }
-    .settings { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:18px; }
-    .field { display:flex; align-items:center; gap:8px; font-weight:650; }
-    select { padding:9px 30px 9px 10px; font:inherit; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
-    button { border:0; border-radius:12px; padding:12px 18px; font:700 1rem inherit; font-family:inherit; font-size:1rem; font-weight:700; cursor:pointer; }
-    button:disabled { opacity:.45; cursor:not-allowed; }
-    .primary { background:var(--blue); color:#fff; }
-    .secondary { background:var(--blue-light); color:var(--blue); }
-    .quiet { background:#eef1f6; color:var(--ink); }
-    .hint { margin:14px 0 0; color:var(--muted); line-height:1.6; }
-    .hidden { display:none !important; }
-    .stage { margin-top:18px; min-height:380px; }
-    .stage-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .stage-top h2 { margin:0; }
-    .progress { color:var(--muted); font-weight:700; white-space:nowrap; }
-    .current-wrap { display:grid; place-items:center; min-height:250px; margin:12px 0 18px; }
-    .current-question { display:grid; place-items:center; width:min(100%,820px); min-height:225px; padding:24px; border:2px solid #dbe4ff; border-radius:24px; background:linear-gradient(135deg,#f7f9ff,#edf2ff); font-size:clamp(4rem,17vw,10rem); font-weight:850; line-height:1.1; letter-spacing:.035em; text-align:center; box-shadow:0 12px 36px #3159c91b; transform-origin:center; transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .42s ease,box-shadow .25s ease; }
-    .current-question.audio-first { visibility:hidden; }
-    .current-question.speaking { box-shadow:0 0 0 7px #3159c91a,0 12px 36px #3159c92a; }
-    .current-question.moving { z-index:2; transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .48s ease,border-radius .48s ease; }
-    .voice-caption { text-align:center; color:var(--muted); margin-top:-8px; }
-    .controls { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0 24px; }
-    .stage-time { justify-content:center; margin:0 0 10px; }
-    .time-control { display:inline-flex; align-items:center; gap:6px; }
-    .time-adjust { width:44px; height:44px; padding:0; border:1px solid #cbd7f4; border-radius:11px; background:var(--blue-light); color:var(--blue); font-size:1.5rem; line-height:1; touch-action:manipulation; }
-    .time-adjust:active { transform:scale(.96); }
-    .time-control input { width:70px !important; text-align:center; }
-    .history-title { margin:0 0 10px; color:var(--muted); font-size:1rem; }
-    .history { display:flex; flex-wrap:wrap; gap:8px; min-height:44px; align-content:flex-start; }
-    .history-item { display:grid; place-items:center; min-width:92px; min-height:42px; padding:7px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:#40506a; font-size:1.35rem; font-weight:750; transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .48s ease; }
-    .history-item.current-drop { transform:translate(0,0) scale(1); }
-    .history-item:last-child { border-color:#c6d3ff; background:#f3f6ff; }
-    .done { padding:24px 10px 12px; text-align:center; }
-    .done h2 { font-size:2rem; margin:0 0 8px; }
-    .done p { color:var(--muted); font-size:1.15rem; margin:0 0 18px; }
-    .review-table-wrap { overflow-x:auto; margin:16px 0; }
-    .review-table { width:100%; border-collapse:collapse; font-size:1.15rem; }
-    .review-table th,.review-table td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:center; }
-    .review-table th { background:#f2f5fb; }
-    .review-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px; }
-    @media print { body { background:#fff; } main { width:100%; padding:0; } header,.no-print { display:none !important; } .card { border:0; box-shadow:none; padding:0; } #review { display:block !important; } .review-table { font-size:14pt; } }
-    @media(max-width:600px) {
-      main { width:min(100% - 20px,980px); padding-top:16px; }
-      .card { padding:16px 13px; }
-      .range-grid { grid-template-columns:repeat(5,1fr); gap:7px; }
-      .range-option label { min-height:44px; }
-      .settings { align-items:stretch; }
-      .field { justify-content:space-between; width:100%; }
-      .field select { min-width:55%; }
-      .settings > button { flex:1; }
-      .stage { min-height:0; }
-      .current-wrap { min-height:210px; }
-      .current-question { min-height:185px; padding:12px; border-radius:18px; font-size:clamp(3.6rem,18vw,7rem); }
-      .history-item { min-width:76px; min-height:38px; font-size:1.15rem; }
-      .stage-top { align-items:flex-start; }
-      .stage-top h2 { font-size:1.1rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f7f5">
+<title>數學報題練習</title>
+<style>
+:root{color-scheme:light;--ink:#203249;--muted:#607389;--accent:#246b63;--soft:#e4f3ed;--line:#d5e3e0;--bg:#f2f7f5;--paper:#fff;--blue:#3159c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{width:min(100% - 28px,1000px);margin:auto;padding:22px 0 42px}
+header{text-align:center;margin-bottom:20px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.8rem,4vw,2.7rem);margin-bottom:5px}header p,.hint{color:var(--muted);line-height:1.6}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(15px,3vw,28px);box-shadow:0 8px 28px #244b3e0c}
+.hidden{display:none!important}.field{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-weight:700}.settings{display:grid;gap:16px}.setting-box{padding:16px;border:1px solid var(--line);border-radius:15px;background:#f8fbfa}
+label{cursor:pointer}select,input[type=number]{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;background:white;padding:9px 11px}
+select{max-width:100%}#mode{width:100%;margin-top:8px;font-size:1.15rem;font-weight:700}
+button{font:inherit;font-weight:750;border:0;border-radius:12px;padding:11px 17px;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e5a91a;outline-offset:2px}
+.primary{background:var(--accent);color:white}.secondary{background:var(--soft);color:var(--accent)}.quiet{background:#edf1f5;color:var(--ink)}
+.range-grid{display:grid;grid-template-columns:repeat(9,minmax(42px,1fr));gap:7px;margin:10px 0}.chip{display:grid;place-items:center;border:2px solid var(--line);border-radius:11px;padding:9px 3px;font-weight:750;position:relative;min-height:44px}
+.chip input{position:absolute;opacity:0}.chip:has(input:checked){border-color:var(--accent);background:var(--soft);color:var(--accent)}.chip:has(input:focus-visible){outline:3px solid #e5a91a}
+.checks{display:flex;flex-wrap:wrap;gap:14px 22px}.checks label{display:flex;align-items:center;gap:7px;font-weight:650}input[type=checkbox],input[type=range]{accent-color:var(--accent)}input[type=checkbox]{width:19px;height:19px}
+input[type=range]{width:130px}.number{width:75px;text-align:center}.adjust{display:inline-flex;align-items:center;gap:5px}.adjust button{width:40px;height:40px;padding:0;font-size:1.45rem;background:var(--soft);color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hint{font-size:.95rem;margin:10px 0 0}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.badge{background:var(--soft);color:var(--accent);border-radius:99px;padding:7px 13px;font-weight:750}
+.question-area{min-height:clamp(180px,34vw,310px);display:grid;place-items:center;margin:14px 0;border:2px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#f9fdfb,#e8f5ef);text-align:center;padding:12px}
+.question{font-size:clamp(2.5rem,9.5vw,7.5rem);font-weight:900;line-height:1.18;letter-spacing:.015em;overflow-wrap:anywhere}.question.mult{font-size:clamp(4rem,17vw,10rem)}.question.concealed{visibility:hidden}
+.progress-track{height:11px;border-radius:9px;background:#dce9e4;overflow:hidden}.progress-bar{height:100%;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(1)}
+.caption{text-align:center;color:var(--muted);margin:10px 0 16px;min-height:1.5em}.stage-settings{display:flex;justify-content:center;gap:12px 20px;flex-wrap:wrap;margin:14px 0}.center{justify-content:center}
+.history{display:flex;flex-wrap:wrap;gap:7px}.history span{background:#f4f8f6;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:1.1rem;font-weight:700}.history-title{font-size:1rem;color:var(--muted);margin:20px 0 8px}
+.done{text-align:center;padding:35px 15px}.done h2{font-size:clamp(3rem,9vw,6rem);color:#b63c36;margin-bottom:8px}.done p{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:1.12rem}th,td{padding:10px;text-align:center;border-bottom:1px solid var(--line)}th{background:var(--soft)}td:last-child{color:var(--accent);font-weight:800}.table-wrap{overflow:auto;margin:15px 0}.error{color:#ad3535;font-weight:700}
+@media(max-width:600px){main{width:calc(100% - 18px);padding-top:12px}.range-grid{grid-template-columns:repeat(5,1fr)}.field{gap:6px}.question-area{min-height:180px}.actions button{flex:1 1 auto}}
+@media print{body{background:white}header,main>section,.no-print{display:none!important}main>#review{display:block!important;border:0;box-shadow:none;padding:0}main{width:100%;padding:0}tr{break-inside:avoid}}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>九九乘法報題練習</h1>
-      <p class="subtitle">聽題目、想答案，題目會自動一題一題出現</p>
-    </header>
-
-    <section id="setup" class="card setup" aria-labelledby="setup-title">
-      <h2 id="setup-title">選擇練習範圍</h2>
-      <div class="range-option" style="display:inline-block;margin:0 0 10px">
-        <input type="checkbox" id="includeOnes" checked>
-        <label for="includeOnes">出題包含 1 的乘法（1×1～9、2～9×1）</label>
-      </div>
-      <div id="rangeGrid" class="range-grid" aria-label="選擇乘法表範圍（2～9）"></div>
-      <div class="settings">
-        <div class="field speech-rate-control"><label for="speechRate">語速</label><input id="speechRate" type="range" min="0.6" max="1.4" step="0.1" value="0.9" aria-label="語音速度"><output id="speechRateValue">0.9×</output></div>
-        <label class="field" for="questionCount">出題數量
-          <select id="questionCount"><option value="10">10 題</option><option value="20" selected>20 題</option><option value="30">30 題</option><option value="all">範圍內全部題目</option></select>
-        </label>
-        <div class="field">
-          <label for="waitTime">每題思考時間</label>
-          <span class="time-control">
-            <button type="button" class="time-adjust" aria-label="減少 1 秒" data-time-input="waitTime" data-time-delta="-1">−</button>
-            <input id="waitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="每題思考時間（秒）" style="padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px">
-            <button type="button" class="time-adjust" aria-label="增加 1 秒" data-time-input="waitTime" data-time-delta="1">＋</button>
-          </span>
-          <span>秒</span>
-        </div>
-        <button id="startBtn" class="primary">開始報題</button>
-        <button id="viewLastBtn" class="quiet hidden">檢查上次題目紀錄</button>
-      </div>
-      <p class="hint">語音播完後畫面只顯示題目，不顯示答案。可調整語速與每題思考時間；每題會循環播報，時間到且當次播報完整結束後才換題。相同答案在同一回合只出現一次。</p>
-    </section>
-
-    <section id="stage" class="card stage hidden" aria-label="乘法題目報讀區">
-      <div class="stage-top">
-        <h2 id="stageTitle">正在報讀</h2>
-        <span id="progress" class="progress" aria-live="polite"></span>
-      </div>
-      <div class="current-wrap" id="currentWrap"></div>
-      <p id="voiceCaption" class="voice-caption">請聽題目，想好答案</p>
-      <div class="field stage-time">
-        <label for="stageWaitTime">每題思考時間</label>
-        <span class="time-control">
-          <button type="button" class="time-adjust" aria-label="減少 1 秒" data-time-input="stageWaitTime" data-time-delta="-1">−</button>
-          <input id="stageWaitTime" type="number" value="4" min="1" max="60" step="1" inputmode="numeric" aria-label="報題中調整每題思考時間（秒）" style="padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:10px">
-          <button type="button" class="time-adjust" aria-label="增加 1 秒" data-time-input="stageWaitTime" data-time-delta="1">＋</button>
-        </span>
-        <span>秒</span>
-      </div>
-      <div class="field speech-rate-control stage-speech-rate"><label for="stageSpeechRate">語速</label><input id="stageSpeechRate" type="range" min="0.6" max="1.4" step="0.1" value="0.9" aria-label="報題中調整語音速度"><output id="stageSpeechRateValue">0.9×</output></div>
-      <div class="controls">
-        <button id="pauseBtn" class="secondary">暫停</button>
-        <button id="repeatBtn" class="quiet">🔊 重聽這題</button>
-        <button id="restartBtn" class="quiet">重新開始</button>
-        <button id="homeBtn" class="quiet">回到首頁</button>
-      </div>
-      <h3 class="history-title">已出題目</h3>
-      <div id="history" class="history" aria-live="polite"></div>
-    </section>
-
-    <section id="done" class="card done hidden" aria-live="polite">
-      <h2>報題完成！</h2>
-      <p id="doneText"></p>
-      <div class="review-actions no-print">
-        <button id="checkBtn" class="primary">檢查本次題目</button>
-        <button id="downloadBtn" class="secondary">下載題目紀錄</button>
-        <button id="againBtn" class="quiet">再練習一次</button>
-      </div>
-    </section>
-    <section id="review" class="card hidden" aria-labelledby="reviewTitle">
-      <div class="no-print">
-        <h2 id="reviewTitle">本次題目順序與答案</h2>
-        <p id="recordInfo" class="hint"></p>
-      </div>
-      <div class="review-table-wrap">
-        <table class="review-table">
-          <thead><tr><th>題號</th><th>題目</th><th>答案</th></tr></thead>
-          <tbody id="reviewRows"></tbody>
-        </table>
-      </div>
-      <div class="review-actions no-print">
-        <button id="printBtn" class="secondary">列印／存成 PDF</button>
-        <button id="backBtn" class="quiet">返回</button>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    (() => {
-      const $ = id => document.getElementById(id);
-      const rangeGrid = $('rangeGrid');
-      for (let n = 2; n <= 9; n++) {
-        const item = document.createElement('div'); item.className = 'range-option';
-        item.innerHTML = `<input type="checkbox" id="range-${n}" value="${n}" checked><label for="range-${n}">${n} 的乘法</label>`;
-        rangeGrid.append(item);
-      }
-
-      let questions = [], index = -1, paused = false, timer = null, animation = 0, speechToken = 0, questionDeadline = 0, currentRecord = null, reviewReturn = 'done';
-      const views = ['setup','stage','done','review'];
-      const show = name => views.forEach(id => $(id).classList.toggle('hidden', id !== name));
-      const storageKey = 'multiplication-report-last-record-v1';
-      const saveRecord = () => { try { localStorage.setItem(storageKey, JSON.stringify(currentRecord)); } catch (e) {} };
-      const readLastRecord = () => { try { return JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (e) { return null; } };
-      const formatDate = value => new Date(value).toLocaleString('zh-TW', {dateStyle:'medium',timeStyle:'short'});
-      const syncWaitTime = value => {
-        const seconds = Math.min(60, Math.max(1, Math.floor(Number(value) || 4)));
-        $('waitTime').value = String(seconds); $('stageWaitTime').value = String(seconds);
-        return seconds;
-      };
-      const waitDuration = () => syncWaitTime($('stageWaitTime').value) * 1000;
-      const syncSpeechRate = value => {
-        const rate = Math.min(1.4, Math.max(0.6, Math.round((Number(value) || 0.9) * 10) / 10));
-        $('speechRate').value = String(rate); $('stageSpeechRate').value = String(rate);
-        $('speechRateValue').textContent = `${rate.toFixed(1)}×`;
-        $('stageSpeechRateValue').textContent = `${rate.toFixed(1)}×`;
-        return rate;
-      };
-      const updateLastRecordButton = () => $('viewLastBtn').classList.toggle('hidden', !readLastRecord()?.questions?.length);
-      const openReview = (record, returnTo) => {
-        if (!record?.questions?.length) return;
-        reviewReturn = returnTo;
-        $('recordInfo').textContent = `報題時間：${formatDate(record.createdAt)}　｜　共 ${record.questions.length} 題`;
-        const rows = record.questions.map((q,i) => {
-          const tr = document.createElement('tr');
-          const number = document.createElement('td'); number.textContent = String(i + 1);
-          const expression = document.createElement('td'); expression.textContent = `${q.a} × ${q.b}`;
-          const answer = document.createElement('td'); answer.textContent = String(q.a * q.b);
-          tr.append(number,expression,answer); return tr;
-        });
-        $('reviewRows').replaceChildren(...rows); show('review'); window.scrollTo({top:0,behavior:'smooth'});
-      };
-      const updateProgress = () => { $('progress').textContent = `第 ${Math.min(index + 1, questions.length)} / ${questions.length} 題`; };
-      const cancelSpeech = () => { speechToken++; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
-      const speakCurrent = () => {
-        clearTimeout(timer); cancelSpeech();
-        const token = ++speechToken;
-        const q = questions[index]; if (!q) return;
-        const card = $('currentWrap').querySelector('.current-question');
-        if (card) card.classList.add('speaking');
-        $('voiceCaption').textContent = '請聽題目，想好答案';
-        if (!('speechSynthesis' in window)) { $('voiceCaption').textContent = '這個瀏覽器沒有語音功能，請改用 Chrome 或 Edge。'; return; }
-        // Use the homophone 成以 as a pronunciation cue so the TTS says chéng yǐ.
-        const utterance = new SpeechSynthesisUtterance(`${q.a} 成以 ${q.b}`);
-        utterance.lang = 'zh-TW'; utterance.rate = syncSpeechRate($('stageSpeechRate').value); utterance.pitch = 1;
-        const voices = window.speechSynthesis.getVoices();
-        const voice = voices.find(v => v.lang.toLowerCase() === 'zh-tw' || /taiwan|台灣|臺灣/i.test(v.name));
-        if (voice) utterance.voice = voice;
-        utterance.onend = () => {
-          if (token !== speechToken) return;
-          if (card) { card.classList.remove('speaking'); card.classList.remove('audio-first'); card.textContent = `${q.a} × ${q.b}`; }
-          if (paused) return;
-          if (Date.now() < questionDeadline) {
-            $('voiceCaption').textContent = '完整播報後會自動重複，時間到後才換題';
-            timer = setTimeout(() => { if (token === speechToken && !paused) speakCurrent(); }, 180);
-          } else {
-            $('voiceCaption').textContent = '播報完成，準備換題';
-            advance();
-          }
-        };
-        utterance.onerror = () => {
-          if (token !== speechToken) return;
-          if (card) card.classList.remove('speaking');
-          $('voiceCaption').textContent = '播報中斷，題目保留中，可按「重聽」重新播放';
-        };
-        window.speechSynthesis.speak(utterance);
-      };
-      const moveCurrentToHistory = () => {
-        const card = $('currentWrap').querySelector('.current-question'); if (!card) return;
-        const from = card.getBoundingClientRect();
-        const history = $('history');
-        const item = document.createElement('div'); item.className = 'history-item'; item.textContent = `${questions[index].a} × ${questions[index].b}`;
-        history.append(item);
-        const to = item.getBoundingClientRect();
-        const dx = to.left - from.left, dy = to.top - from.top;
-        const sx = to.width / from.width, sy = to.height / from.height;
-        const ghost = card.cloneNode(true); ghost.classList.remove('speaking'); ghost.classList.add('moving');
-        ghost.style.position = 'fixed'; ghost.style.left = `${from.left}px`; ghost.style.top = `${from.top}px`;
-        ghost.style.width = `${from.width}px`; ghost.style.height = `${from.height}px`; ghost.style.margin = '0'; ghost.style.transformOrigin = 'top left';
-        ghost.style.transform = 'none'; ghost.style.zIndex = '20'; ghost.style.pointerEvents = 'none'; document.body.append(ghost);
-        item.style.opacity = '0';
-        void ghost.offsetWidth;
-        requestAnimationFrame(() => { ghost.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy})`; ghost.style.opacity = '.25'; item.style.opacity = '1'; });
-        clearTimeout(animation); animation = setTimeout(() => ghost.remove(), 500);
-      };
-      function advance() {
-        if (paused) return;
-        if (index >= 0) moveCurrentToHistory();
-        index++;
-        if (index >= questions.length) {
-          if (currentRecord) { currentRecord.completed = true; currentRecord.completedAt = new Date().toISOString(); saveRecord(); }
-          cancelSpeech(); $('doneText').textContent = `本次共報讀 ${questions.length} 題。`; show('done'); return;
-        }
-        updateProgress();
-        const card = document.createElement('div'); card.className = 'current-question audio-first'; card.setAttribute('aria-label', `第 ${index + 1} 題：${questions[index].a} 乘以 ${questions[index].b}`);
-        card.textContent = `${questions[index].a} × ${questions[index].b}`;
-        $('currentWrap').replaceChildren(card);
-        questionDeadline = Date.now() + waitDuration();
-        speakCurrent();
-      }
-      function start() {
-        cancelSpeech(); clearTimeout(timer); clearTimeout(animation);
-        const ranges = [...rangeGrid.querySelectorAll('input:checked')].map(el => Number(el.value));
-        if ($('includeOnes').checked) ranges.unshift(1);
-        if (!ranges.length) { alert('請至少選擇一個乘法表範圍，或勾選 1 的乘法。'); return; }
-        const pool = ranges.flatMap(a => Array.from({length:9}, (_,i) => ({a,b:i+1})));
-        if ($('includeOnes').checked) pool.push(...Array.from({length:8}, (_,i) => ({a:i+2,b:1})));
-        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i],pool[j]] = [pool[j],pool[i]]; }
-        const seenAnswers = new Set();
-        const uniquePool = pool.filter(q => {
-          const answer = q.a * q.b;
-          if (seenAnswers.has(answer)) return false;
-          seenAnswers.add(answer); return true;
-        });
-        syncWaitTime($('waitTime').value); syncSpeechRate($('speechRate').value);
-        const setting = $('questionCount').value;
-        questions = uniquePool.slice(0, setting === 'all' ? uniquePool.length : Math.min(Number(setting), uniquePool.length));
-        currentRecord = {createdAt:new Date().toISOString(),completed:false,questions:questions.map(q => ({a:q.a,b:q.b}))};
-        saveRecord(); updateLastRecordButton();
-        index = -1; paused = false; $('pauseBtn').textContent = '暫停'; $('history').replaceChildren();
-        $('currentWrap').replaceChildren(); show('stage'); advance();
-      }
-      $('startBtn').addEventListener('click', start);
-      $('pauseBtn').addEventListener('click', () => {
-        paused = !paused;
-        if (paused) { clearTimeout(timer); cancelSpeech(); $('pauseBtn').textContent = '繼續'; $('voiceCaption').textContent = '已暫停'; }
-        else { $('pauseBtn').textContent = '暫停'; questionDeadline = Date.now() + waitDuration(); speakCurrent(); }
-      });
-      $('repeatBtn').addEventListener('click', () => { if (!paused) speakCurrent(); });
-      $('restartBtn').addEventListener('click', start);
-      document.querySelectorAll('.time-adjust').forEach(button => {
-        button.addEventListener('click', () => {
-          const input = $(button.dataset.timeInput);
-          syncWaitTime((Number(input.value) || 4) + Number(button.dataset.timeDelta));
-        });
-      });
-      $('waitTime').addEventListener('input', () => { $('stageWaitTime').value = $('waitTime').value; });
-      $('stageWaitTime').addEventListener('input', () => { $('waitTime').value = $('stageWaitTime').value; });
-      $('waitTime').addEventListener('change', () => syncWaitTime($('waitTime').value));
-      $('stageWaitTime').addEventListener('change', () => syncWaitTime($('stageWaitTime').value));
-      $('speechRate').addEventListener('input', () => syncSpeechRate($('speechRate').value));
-      $('stageSpeechRate').addEventListener('input', () => syncSpeechRate($('stageSpeechRate').value));
-      $('speechRate').addEventListener('change', () => syncSpeechRate($('speechRate').value));
-      $('stageSpeechRate').addEventListener('change', () => syncSpeechRate($('stageSpeechRate').value));
-      $('homeBtn').addEventListener('click', () => {
-        clearTimeout(timer); cancelSpeech(); paused = false;
-        if (currentRecord && index >= 0 && !currentRecord.completed) {
-          currentRecord.questions = currentRecord.questions.slice(0, index + 1);
-          currentRecord.stoppedAt = new Date().toISOString(); saveRecord();
-        }
-        $('pauseBtn').textContent = '暫停'; $('currentWrap').replaceChildren();
-        updateLastRecordButton(); show('setup'); window.scrollTo({top:0,behavior:'smooth'});
-      });
-      $('againBtn').addEventListener('click', () => { show('setup'); window.scrollTo({top:0,behavior:'smooth'}); });
-      $('checkBtn').addEventListener('click', () => openReview(currentRecord || readLastRecord(), 'done'));
-      $('viewLastBtn').addEventListener('click', () => openReview(readLastRecord(), 'setup'));
-      $('backBtn').addEventListener('click', () => show(reviewReturn));
-      $('printBtn').addEventListener('click', () => window.print());
-      $('downloadBtn').addEventListener('click', () => {
-        if (!currentRecord) return;
-        const lines = ['九九乘法報題紀錄',`報題時間：${formatDate(currentRecord.createdAt)}`,'題號,題目,答案',...currentRecord.questions.map((q,i) => `${i+1},${q.a} × ${q.b},${q.a*q.b}`)];
-        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
-        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `九九乘法題目紀錄-${currentRecord.createdAt.slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
-      });
-      document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); cancelSpeech(); } });
-      updateLastRecordButton();
-    })();
-  </script>
+<main>
+<header><h1>數學報題練習</h1><p>一年級加減法　·　二年級九九乘法與 200 以內加減法</p></header>
+<section id="setup" class="panel">
+<h2>練習設定</h2>
+<div class="settings">
+<div class="setting-box">
+<label for="mode">選擇練習項目</label>
+<select id="mode">
+<optgroup label="一年級">
+<option value="add10">10 以內的加法</option>
+<option value="sub10">10 以內的減法</option>
+<option value="mix10">10 以內的加減混合</option>
+<option value="tenSub">10 減個位數</option>
+<option value="singleAdd">個位數加個位數（和 10～18）</option>
+<option value="mix20">20 以內的加減混合</option>
+</optgroup>
+<optgroup label="二年級">
+<option value="multiply" selected>九九乘法</option>
+<option value="add200">200 以內的加法</option>
+<option value="sub200">200 以內的減法</option>
+<option value="mix200">200 以內的加減混合</option>
+</optgroup>
+</select>
+<p id="modeHint" class="hint"></p>
+</div>
+<div id="multiplySettings" class="setting-box">
+<strong>選擇乘法表範圍</strong>
+<div id="ranges" class="range-grid"></div>
+<div class="checks"><label><input id="ones" type="checkbox" checked>包含 1×1～9、2～9×1</label></div>
+</div>
+<div class="setting-box settings">
+<div class="field"><label for="count">出題數量</label>
+<select id="count"><option value="10">10 題</option><option value="20" selected>20 題</option><option value="30">30 題</option><option id="allCount" value="all">範圍內所有不同答案</option></select></div>
+<div class="field"><label for="seconds">每題時間</label><span class="adjust"><button type="button" data-time="seconds" data-delta="-0.5" aria-label="減少半秒">−</button><input id="seconds" class="number" type="number" min="1" max="60" step="0.5" value="4"><button type="button" data-time="seconds" data-delta="0.5" aria-label="增加半秒">＋</button></span>秒</div>
+<div class="checks"><label><input id="voice" type="checkbox" checked>語音循環報題</label><label><input id="beep" type="checkbox" checked>換題提示音</label></div>
+<div id="uniqueSetting" class="checks hidden"><label><input id="uniqueAnswers" type="checkbox" checked>同一回合答案不重複</label></div>
+<p id="countNote" class="hint">答案種類少於所選題數時，會出完不同答案後結束。</p>
+<div class="field"><label for="rate">語速</label><input id="rate" type="range" min="0.6" max="1.4" step="0.1" value="0.9"><output id="rateValue">0.9×</output></div>
+<p id="voiceNote" class="hint"></p>
+</div>
+<p id="setupError" class="error hidden" role="alert"></p>
+<div class="actions"><button id="start" class="primary">開始練習</button><button id="last" class="quiet hidden">查看上次紀錄</button></div>
+</div>
+</section>
+<section id="stage" class="panel hidden">
+<div class="topline"><span id="modeBadge" class="badge"></span><strong id="progress" aria-live="polite"></strong></div>
+<div class="question-area"><div id="question" class="question"></div></div>
+<div class="progress-track" aria-hidden="true"><div id="bar" class="progress-bar"></div></div>
+<p id="caption" class="caption" aria-live="polite"></p>
+<div class="stage-settings">
+<div class="field"><label for="stageSeconds">每題時間</label><span class="adjust"><button type="button" data-time="stageSeconds" data-delta="-0.5" aria-label="減少半秒">−</button><input id="stageSeconds" class="number" type="number" min="1" max="60" step="0.5" value="4"><button type="button" data-time="stageSeconds" data-delta="0.5" aria-label="增加半秒">＋</button></span>秒</div>
+<div class="field"><label for="stageRate">語速</label><input id="stageRate" type="range" min="0.6" max="1.4" step="0.1" value="0.9"><output id="stageRateValue">0.9×</output></div>
+</div>
+<div class="actions center"><button id="pause" class="secondary">暫停</button><button id="repeat" class="quiet">重聽這題</button><button id="restart" class="quiet">重新開始</button><button id="home" class="quiet">回到設定</button></div>
+<h3 class="history-title">已出題目</h3><div id="history" class="history"></div>
+</section>
+<section id="done" class="panel done hidden">
+<h2>筆放下</h2><p id="doneText"></p>
+<div class="actions center"><button id="answers" class="primary">顯示答案</button><button id="download" class="secondary">下載紀錄</button><button id="again" class="quiet">再練習一次</button></div>
+</section>
+<section id="review" class="panel hidden">
+<h2>本次練習解答</h2><p id="reviewInfo" class="hint"></p>
+<div class="table-wrap"><table><thead><tr><th>題號</th><th>題目</th><th>答案</th></tr></thead><tbody id="reviewRows"></tbody></table></div>
+<div class="actions no-print"><button id="print" class="secondary">列印／存成 PDF</button><button id="back" class="quiet">返回</button></div>
+</section>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const modes = {
+ add10:{name:'10 以內的加法',hint:'兩個 1～9 的數相加，和不超過 10。',ops:['+'],limit:10},
+ sub10:{name:'10 以內的減法',hint:'被減數為 2～10，差為 0 或正數。',ops:['−'],limit:10},
+ mix10:{name:'10 以內的加減混合',hint:'混合 10 以內的加法與減法。',ops:['+','−'],limit:10},
+ tenSub:{name:'10 減個位數',hint:'10 減去 1～9。',ops:['−'],limit:10},
+ singleAdd:{name:'個位數加個位數（和 10～18）',hint:'兩個 1～9 的數相加，和為 10～18。',ops:['+'],limit:18},
+ mix20:{name:'20 以內的加減混合',hint:'加法的和不超過 20，減法不出負數。',ops:['+','−'],limit:20},
+ multiply:{name:'九九乘法',hint:'選擇乘法表。同一回合每個乘積只出現一次。'},
+ add200:{name:'200 以內的加法',hint:'兩個正整數相加，和不超過 200。',ops:['+'],limit:200},
+ sub200:{name:'200 以內的減法',hint:'被減數不超過 200，差為 0 或正數。',ops:['−'],limit:200},
+ mix200:{name:'200 以內的加減混合',hint:'加法的和不超過 200，減法不出負數。',ops:['+','−'],limit:200}
+};
+const answerCounts={add10:9,sub10:10,mix10:11,tenSub:9,singleAdd:9,mix20:21,add200:199,sub200:200,mix200:201};
+const answerOf = q => q.op === '+' ? q.a + q.b : q.op === '−' ? q.a - q.b : q.a * q.b;
+const expression = q => q.a + ' ' + q.op + ' ' + q.b;
+function shuffle(list) {
+ for (let i=list.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
+ return list;
+}
+for (let n=2;n<=9;n++) {
+ const label=document.createElement('label'); label.className='chip';
+ const input=document.createElement('input'); input.type='checkbox'; input.value=String(n); input.checked=true;
+ label.append(input,document.createTextNode(n+' 的乘法')); $('ranges').append(label);
+}
+function multiplicationPool() {
+ const ranges=[...$('ranges').querySelectorAll('input:checked')].map(el=>Number(el.value));
+ const pool=[];
+ for (const a of ranges) for (let b=1;b<=9;b++) pool.push({a,b,op:'×'});
+ if ($('ones').checked) {
+  for (let b=1;b<=9;b++) pool.push({a:1,b,op:'×'});
+  for (let a=2;a<=9;a++) pool.push({a,b:1,op:'×'});
+ }
+ const seen=new Set();
+ return shuffle(pool).filter(q=>{const answer=answerOf(q); if(seen.has(answer))return false; seen.add(answer); return true;});
+}
+function arithmeticPool(mode,op) {
+ const m=modes[mode], list=[];
+ if (mode==='tenSub') {for(let b=1;b<=9;b++)list.push({a:10,b,op:'−'}); return list;}
+ if (mode==='singleAdd') {
+  for(let a=1;a<=9;a++)for(let b=1;b<=9;b++)if(a+b>=10)list.push({a,b,op:'+'});
+  return list;
+ }
+ if (op==='+') {
+  for(let a=1;a<m.limit;a++)for(let b=1;b<=m.limit-a;b++)list.push({a,b,op});
+ } else {
+  const minA=mode==='sub10'||mode==='mix10'?2:1;
+  for(let a=minA;a<=m.limit;a++)for(let b=1;b<=a;b++)list.push({a,b,op});
+ }
+ return list;
+}
+function makeQuestions(mode,count,uniqueAnswers=true) {
+ if(mode==='multiply') {
+  const pool=multiplicationPool();
+  return count==='all'?pool:pool.slice(0,Number(count));
+ }
+ const pools=modes[mode].ops.map(op=>shuffle(arithmeticPool(mode,op)));
+ const positions=pools.map(()=>0), out=[], seen=new Set();
+ let turn=pools.length===2?Math.floor(Math.random()*2):0;
+ while(out.length<Number(count)) {
+  if(uniqueAnswers) {
+   let selected=null;
+   for(let attempt=0;attempt<pools.length&&!selected;attempt++) {
+    const pool=pools[turn];
+    while(positions[turn]<pool.length) {
+     const q=pool[positions[turn]++], answer=answerOf(q);
+     if(!seen.has(answer)){selected=q;seen.add(answer);break;}
+    }
+    turn=(turn+1)%pools.length;
+   }
+   if(!selected)break;
+   out.push(selected);
+  } else {
+   const pool=pools[turn];
+   if(positions[turn]>=pool.length){shuffle(pool);positions[turn]=0;}
+   let q=pool[positions[turn]++];
+   if(out.length && expression(q)===expression(out[out.length-1]) && pool.length>1) {
+    if(positions[turn]>=pool.length){shuffle(pool);positions[turn]=0;}
+    q=pool[positions[turn]++];
+   }
+   out.push(q);turn=(turn+1)%pools.length;
+  }
+ }
+ return out;
+}
+const storageKey='multiplication-report-last-record-v1';
+let memoryRecord=null;
+const views=['setup','stage','done','review'];
+function show(view){views.forEach(id=>$(id).classList.toggle('hidden',id!==view));}
+function readRecord(){if(memoryRecord)return memoryRecord;try{return JSON.parse(localStorage.getItem(storageKey)||'null');}catch(e){return null;}}
+function saveRecord(record){memoryRecord=record;try{localStorage.setItem(storageKey,JSON.stringify(record));}catch(e){}}
+function normalizeRecord(record) {
+ if(!record || !Array.isArray(record.questions))return null;
+ return {...record,questions:record.questions.map(q=>({a:q.a,b:q.b,op:q.op||'×'}))};
+}
+function updateLast(){ $('last').classList.toggle('hidden',!normalizeRecord(readRecord())?.questions.length); }
+function syncSeconds(value){
+ const n=Math.min(60,Math.max(1,Math.round((Number(value)||4)*2)/2));
+ $('seconds').value=String(n);$('stageSeconds').value=String(n);return n;
+}
+function syncRate(value){
+ const n=Math.min(1.4,Math.max(0.6,Math.round((Number(value)||0.9)*10)/10));
+ $('rate').value=String(n);$('stageRate').value=String(n);
+ $('rateValue').textContent=n.toFixed(1)+'×';$('stageRateValue').textContent=n.toFixed(1)+'×';return n;
+}
+const hasSpeech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+function refreshCountNote(){
+ const mode=$('mode').value, unique=mode==='multiply'||$('uniqueAnswers').checked;
+ const available=mode==='multiply'?multiplicationPool().length:answerCounts[mode];
+ const count=$('count').value;
+ if(!unique){$('countNote').textContent='此模式允許答案重複。';return;}
+ if(count==='all'){$('countNote').textContent='此範圍共有 '+available+' 種不同答案。';return;}
+ $('countNote').textContent=Number(count)>available?'此範圍只有 '+available+' 種不同答案，將出 '+available+' 題。':'此範圍共有 '+available+' 種不同答案。';
+}
+let previousMode='multiply';
+function updateMode(){
+ const mode=$('mode').value, mult=mode==='multiply';
+ $('multiplySettings').classList.toggle('hidden',!mult);
+ $('uniqueSetting').classList.toggle('hidden',mult);
+ if(!mult&&previousMode==='multiply'&&$('count').value!=='all')$('count').value='10';
+ previousMode=mode;
+ $('modeHint').textContent=modes[mode].hint;
+ $('voice').checked=mult && hasSpeech;
+ $('allCount').disabled=!mult;
+ if(!mult && $('count').value==='all')$('count').value='10';
+ $('setupError').classList.add('hidden');
+ $('voice').disabled=!hasSpeech;refreshCountNote();
+ $('voiceNote').textContent=hasSpeech?'開啟語音後，時間到會等當次播報完整結束。':'此瀏覽器無語音功能，可使用畫面倒數練習。';
+}
+let audioContext=null;
+function initAudio(){
+ try {const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioContext=audioContext||new AC();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ }catch(e){}
+}
+function beep(long=false){
+ if(!$('beep').checked||!audioContext)return;
+ try {
+  const now=audioContext.currentTime,duration=long?0.65:0.12;
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type='sine';osc.frequency.value=long?600:880;
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(0.18,now+0.015);
+  gain.gain.linearRampToValueAtTime(0,now+duration);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration);
+ }catch(e){}
+}
+let session=null,frame=0,repeatTimer=0,speechToken=0,reviewReturn='done',activeUtterance=null;
+function stopSpeech(){
+ speechToken++;activeUtterance=null;
+ if(hasSpeech)window.speechSynthesis.cancel();
+}
+function clearMotion(){cancelAnimationFrame(frame);clearTimeout(repeatTimer);frame=0;repeatTimer=0;}
+function saveShown(completed=false){
+ if(!session)return;
+ saveRecord({createdAt:session.createdAt,mode:session.mode,completed,
+  questions:session.questions.slice(0,session.index+1)});
+ updateLast();
+}
+function spoken(q){return q.a+' '+(q.op==='×'?'成以':q.op==='+'?'加':'減')+' '+q.b;}
+function setCaption(text){$('caption').textContent=text;}
+function tick(){
+ if(!session?.running||session.paused)return;
+ const remaining=session.deadline?Math.max(0,session.deadline-performance.now()):session.duration;
+ $('bar').style.transform='scaleX('+Math.min(1,remaining/session.duration)+')';
+ if(session.deadline && remaining<=0 && !session.voice){nextQuestion();return;}
+ frame=requestAnimationFrame(tick);
+}
+function startTick(){cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);}
+function reveal(){
+ if(!session||session.revealed)return;
+ session.revealed=true;$('question').classList.remove('concealed');
+ session.deadline=performance.now()+session.duration;
+}
+function sayQuestion(){
+ if(!session?.running||session.paused||!session.voice)return;
+ const token=++speechToken,q=session.questions[session.index];
+ const utterance=new SpeechSynthesisUtterance(spoken(q));activeUtterance=utterance;
+ utterance.lang='zh-TW';utterance.rate=syncRate($('stageRate').value);utterance.pitch=1;
+ const voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='zh-tw'||/taiwan|台灣|臺灣/i.test(v.name));
+ if(voice)utterance.voice=voice;
+ setCaption('請聽題目，想好答案');
+ utterance.onend=()=>{
+  if(token!==speechToken||!session?.running||session.paused)return;
+  activeUtterance=null;reveal();
+  if(performance.now()>=session.deadline){nextQuestion();return;}
+  setCaption('題目會循環播報，時間到且播完才換題');
+  repeatTimer=setTimeout(()=>{
+   if(token!==speechToken||!session?.running||session.paused)return;
+   if(performance.now()>=session.deadline)nextQuestion();else sayQuestion();
+  },180);
+ };
+ utterance.onerror=()=>{
+  if(token!==speechToken||!session?.running)return;
+  pauseSession();setCaption('語音中斷，請按繼續重新播報。');
+ };
+ window.speechSynthesis.speak(utterance);
+}
+function showQuestion(){
+ clearMotion();stopSpeech();
+ const q=session.questions[session.index];
+ session.duration=syncSeconds($('stageSeconds').value)*1000;
+ session.revealed=!(session.voice&&session.mode==='multiply');
+ session.deadline=session.revealed?performance.now()+session.duration:0;
+ $('question').textContent=expression(q)+(q.op==='×'?'':' =');
+ $('question').className='question'+(q.op==='×'?' mult':'')+(session.revealed?'':' concealed');
+ $('progress').textContent='第 '+(session.index+1)+' / '+session.questions.length+' 題';
+ $('pause').textContent='暫停';$('repeat').classList.toggle('hidden',!session.voice);
+ $('bar').style.transform='scaleX(1)';
+ saveShown();
+ if(session.voice)sayQuestion();else setCaption('請看算式，想好答案');
+ startTick();
+}
+function nextQuestion(){
+ if(!session?.running||session.paused)return;
+ clearMotion();stopSpeech();
+ const q=session.questions[session.index],item=document.createElement('span');item.textContent=expression(q);$('history').append(item);
+ session.index++;
+ if(session.index>=session.questions.length){
+  session.running=false;saveShown(true);beep(true);
+  $('doneText').textContent='本次共完成 '+session.questions.length+' 題。'+(session.capped?'此範圍的不同答案已全部出完。':'');show('done');return;
+ }
+ beep();showQuestion();
+}
+function pauseSession(){
+ if(!session?.running||session.paused)return;
+ session.remaining=session.deadline?Math.max(0,session.deadline-performance.now()):session.duration;
+ session.paused=true;clearMotion();stopSpeech();$('pause').textContent='繼續';setCaption('已暫停');
+}
+function resumeSession(){
+ if(!session?.running||!session.paused)return;
+ session.paused=false;session.deadline=session.revealed?performance.now()+session.remaining:0;
+ $('pause').textContent='暫停';
+ if(session.voice)sayQuestion();else setCaption('請看算式，想好答案');
+ startTick();
+}
+function start(){
+ clearMotion();stopSpeech();
+ const mode=$('mode').value,count=$('count').value,qs=makeQuestions(mode,count,$('uniqueAnswers').checked);
+ if(!qs.length){$('setupError').textContent='請至少選擇一個乘法範圍。';$('setupError').classList.remove('hidden');return;}
+ $('setupError').classList.add('hidden');
+ if($('beep').checked)initAudio();
+ syncSeconds($('seconds').value);syncRate($('rate').value);
+ session={mode,questions:qs,capped:count!=='all'&&qs.length<Number(count),index:0,voice:hasSpeech&&$('voice').checked,running:true,paused:false,createdAt:new Date().toISOString(),duration:0,deadline:0,revealed:false};
+ $('modeBadge').textContent=modes[mode].name;$('history').replaceChildren();
+ $('stageRate').closest('.field').classList.toggle('hidden',!session.voice);
+ show('stage');showQuestion();
+}
+function home(){
+ if(session?.running)saveShown();
+ if(session)session.running=false;
+ clearMotion();stopSpeech();show('setup');updateLast();
+}
+function openReview(record,back){
+ record=normalizeRecord(record);if(!record?.questions.length)return;
+ reviewReturn=back;$('reviewRows').replaceChildren();
+ record.questions.forEach((q,i)=>{
+  const row=document.createElement('tr');
+  [String(i+1),expression(q)+' =',String(answerOf(q))].forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.append(cell);});
+  $('reviewRows').append(row);
+ });
+ $('reviewInfo').textContent=(record.mode&&modes[record.mode]?modes[record.mode].name+'　·　':'')+'共 '+record.questions.length+' 題';
+ show('review');
+}
+function downloadRecord(){
+ const record=normalizeRecord(readRecord());if(!record)return;
+ const rows=['題號,題目,答案',...record.questions.map((q,i)=>(i+1)+','+expression(q)+','+answerOf(q))];
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='數學練習紀錄-'+(record.createdAt||new Date().toISOString()).slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('mode').addEventListener('change',updateMode);
+['count','ones','uniqueAnswers'].forEach(id=>$(id).addEventListener('change',refreshCountNote));
+$('ranges').addEventListener('change',refreshCountNote);
+$('start').addEventListener('click',start);
+$('pause').addEventListener('click',()=>session?.paused?resumeSession():pauseSession());
+$('repeat').addEventListener('click',()=>{
+ if(!session?.running||!session.voice)return;
+ if(session.paused){resumeSession();return;}
+ clearTimeout(repeatTimer);stopSpeech();sayQuestion();
+});
+$('restart').addEventListener('click',()=>{$('seconds').value=$('stageSeconds').value;$('rate').value=$('stageRate').value;start();});
+$('home').addEventListener('click',home);$('again').addEventListener('click',home);
+document.querySelectorAll('[data-delta]').forEach(btn=>btn.addEventListener('click',()=>syncSeconds(Number($(btn.dataset.time).value)+Number(btn.dataset.delta))));
+['seconds','stageSeconds'].forEach(id=>$(id).addEventListener('change',()=>syncSeconds($(id).value)));
+['rate','stageRate'].forEach(id=>$(id).addEventListener('input',()=>syncRate($(id).value)));
+$('answers').addEventListener('click',()=>openReview(readRecord(),'done'));
+$('last').addEventListener('click',()=>openReview(readRecord(),'setup'));
+$('back').addEventListener('click',()=>show(reviewReturn));
+$('print').addEventListener('click',()=>window.print());
+$('download').addEventListener('click',downloadRecord);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&session?.running&&!session.paused)pauseSession();});
+updateMode();updateLast();
+})();
+</script>
 </body>
 </html>
