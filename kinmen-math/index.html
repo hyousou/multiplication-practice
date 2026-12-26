@@ -1,0 +1,95 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>金門小島大富翁</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:2vw;max-width:1350px;background:#f9f6eb;color:#183f4a;font: bold 18px system-ui,"Microsoft JhengHei"}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:10px 0}button,input,select,label{font:inherit;color:inherit;border:2px solid #ceded8;background:white;border-radius:14px;padding:9px;max-width:100%}button,label,select{cursor:pointer}button:hover{border-color:#14756d;background:#e2faf4;color:#163846}button.go{background:#126c63;color:white;border-color:#126c63;padding:13px 24px}button.go:hover{background:#14514b}button:disabled{opacity:.45}label{display:inline-block;margin:3px;font-size:16px}label:has(:checked){background:#d6f2de;border-color:#74b795}input[type=checkbox]{accent-color:#15796d;transform:scale(1.25)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0}article,dialog,.paper{background:white;border:0;border-radius:24px;padding:18px;box-shadow:0 4px 0 #14374a12}article{border-top:7px solid var(--c);display:grid;grid-template-columns:32% 65%;align-items:center;gap:3%}article input[type=text]{width:100%}article select{font-size:16px;margin-top:6px}svg{vertical-align:middle}dialog{width:min(94vw,620px);color:inherit;text-align:center}dialog::backdrop{background:#103942aa}small{font-size:15px;color:#476663}#board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,minmax(96px,13vh));gap:6px;background:#94d5cf;border-radius:28px;padding:10px;margin:14px 0}.tile{background:#fffdf3;border-radius:16px;text-align:center;padding:5px;font-size:clamp(14px,1.5vw,21px);position:relative}.tile b{display:block;font-size:1.7em}.tile span{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}.tile span:not(:empty){background:#fff9;border-radius:16px}.tile svg{width:32%;max-height:48%}#isle{grid-area:2/2/5/6;text-align:center;align-self:center;font-size:clamp(18px,2vw,30px)}#isle button{font-size:1.15em}.score{flex:1;min-width:114px;background:white;border-radius:15px;padding:7px;text-align:center}.q{font-size:clamp(24px,3vw,34px);line-height:1.5;margin:18px auto}.ans{font-size:25px;margin:5px;min-width:80px}#feedback{color:#965519}details{margin:12px 0}summary{cursor:pointer}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tile{font-size:12px;padding:3px}#board{gap:3px;padding:4px;grid-template-rows:repeat(5,87px)}#isle button{font-size:17px}h1{font-size:25px}.tile svg{width:48%;max-height:32%}}
+</style>
+<header><h1>🏝️ 金門小島大富翁</h1><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">全螢幕</button></header><main></main><dialog id="pop"></dialog>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),pop=$('dialog'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],seq=n=>Array.from({length:n},(_,i)=>i),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),colors=['#f68f71','#edbc47','#5ab9a3','#75b4ee','#ab92e1','#ed8db1'],units=['200以內的數','二位數直式加減','量長度','加減關係','面積比較','兩步驟加減','2、5、4、8的乘法','幾時幾分','3、6、9、7的乘法','容量與重量'],key='km2a.v1'
+let cfg={ps:[1,2,3,4,6,7].map((n,i)=>({n,name:n+'號',on:true,l:1,a:[i%4,i%5,i%3,i%4,i%3,i]})),u:[5,6,7,8,9],rounds:3,auto:false},g
+try{let v=JSON.parse(localStorage.getItem(key));if(v){cfg=v.cfg;g=v.g}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({cfg,g}))}catch{ $('#status').textContent='瀏覽器無法儲存，請勿重新整理'}}
+function face(p,w=88){
+let [s,h,e,m,x,c]=p.a,hair=['#382f37','#704532','#323b57','#482838','#98583b'][h],skin=['#ffe1be','#f2bc8b','#cb8862','#985e47'][s]
+return `<svg width="${w}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="${colors[c]}"/><path fill="${hair}" d="M11 77Q1 5 50 6Q98 4 89 77Z"/><g fill="${skin}"><circle cx="16" cy="56" r="9"/><circle cx="84" cy="56" r="9"/><rect x="16" y="17" width="68" height="72" rx="32"/></g><path fill="${hair}" d="${['M14 46Q4 8 48 8T86 46L59 26Q42 42 14 46','M12 40Q10 5 51 7T87 40H56L50 29L47 40Z','M13 43L8 18L28 22L37 3L50 15L71 3L72 20L90 17L84 45Q45 19 13 43','M12 54Q6 7 51 7T88 50Q63 46 45 22Q39 41 12 54','M12 41Q0 23 22 21Q19 3 41 11Q55 -2 66 13Q86 9 84 26Q99 38 80 42L52 27Z'][h]}"/><g stroke="#322d39" stroke-width="3" fill="none" stroke-linecap="round">${[34,66].map(i=>e==1?`<path d="M${i-6} 55q6 -10 12 0"/>`:`<ellipse cx="${i}" cy="53" rx="${e?5:2}" ry="5" fill="#322d39"/>`).join('')}<path d="M41 69${['q9 10 18 0','h18','q9 16 18 0Z','q4 6 9 0q4 6 9 0'][m]}"/>${x==1?'<circle cx="33" cy="54" r="12"/><circle cx="67" cy="54" r="12"/><path d="M45 54h10"/>':''}</g>${x==2?'<path fill="#fff177" d="M73 9l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1Z"/>':''}</svg>`}
+function edit(i){let p=cfg.ps[i];pop.innerHTML='<h2>'+esc(p.name)+' 的造型屋</h2>'+face(p,170)+['膚色','髮型','眼睛','嘴巴','配件','底色'].map((t,j)=>`<p>${t}　<button onclick="change(${i},${j})">換一個 ↻</button></p>`).join('')+'<button class=go onclick="pop.close();setup()">完成</button>';if(!pop.open)pop.showModal()}
+function change(i,j){let a=cfg.ps[i].a;a[j]=(a[j]+1)%[4,5,3,4,3,6][j];save();edit(i)}
+function opts(a,v){return a.map((t,i)=>`<option value="${i}" ${i==v?'selected':''}>${t}</option>`).join('')}
+function setup(){
+main.innerHTML=`<div class=row><h2>今天誰要上島？</h2>${g?'<button class=go onclick="play()">繼續上一局</button>':''}</div><small>勾選出席座號，點頭像捏臉。老師可分別設定起始程度，開始後隱藏設定。</small><div class=cards>${cfg.ps.map((p,i)=>`<article style="--c:${colors[i]}"><button style="padding:3px" onclick="edit(${i})">${face(p,'100%')}捏臉</button><div><label><input type=checkbox ${p.on?'checked':''} onchange="cfg.ps[${i}].on=this.checked;save()"> ${p.n} 號</label><input aria-label="暱稱" type=text maxlength=6 value="${esc(p.name)}" onchange="cfg.ps[${i}].name=this.value.trim()||'${p.n}號';save()"><select onchange="cfg.ps[${i}].l=+this.value;save()">${opts(['暖身・小數字','標準・課堂練習','挑戰・推理應用'],p.l)}</select></div></article>`).join('')}</div>
+<div class=paper><div class=row>出題範圍 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
+<div class=row><label>每人 <select onchange="cfg.rounds=+this.selectedOptions[0].text;save()">${opts([1,3,5,8,10,15],[1,3,5,8,10,15].indexOf(cfg.rounds))}</select> 回合</label><label><input type=checkbox ${cfg.auto?'checked':''} onchange="cfg.auto=this.checked;save()"> 個別自動調整</label><button class=go onclick="start()">開始旅行 →</button></div>
+<details><summary>玩法與程度調整</summary><p>共用一台裝置，依座號輪流擲骰走格。每格都要答題，首次答對得 10 分，看提示後答對得 5 分。星星格或機會格答對再加分。每人回合相同，總分最高獲勝，可並列。</p><p>每位玩家會輪流練到勾選的單元。開啟自動調整後，連續兩題首次答對升一級，連續兩題需要提示降一級。每局結束可查看各單元首次答對率。遊戲只在這台裝置的同一瀏覽器保存最近一局。</p></details></div>`}
+function range(a,b){cfg.u=seq(b-a).map(i=>i+a);save();setup()}
+function question(u,l){
+let a=2+R([6,16,31][l]),b=1+R(a-1),c=1+R(9),v=R(3),t,y,h,art='',choices=null,unit='',obj=pick(['貝殼','石頭','彈珠']),who=pick(['小安','阿禾','小魚','小晴'])
+switch(u){
+case 0:{
+let k=pick([[1],[1,2,5],[2,5,10]][l]),n=R([27,101,201][l]-3*k)
+if(v==0){t=n+'、'+(n+k)+'、□、'+(n+3*k)+'，□ 是多少？';y=n+2*k;h='先看前兩個數相差多少。'}
+else if(v==1){t=(n+k)+' 和 '+(n+2*k)+'，哪個數比較大？';y=n+2*k;choices=[y,n+k];h='從最高位開始比。'}
+else{y=n+k;t='比 '+n+' 多 '+k+' 的數是多少？';h='從 '+n+' 往後數 '+k+' 個。'}break}
+case 1:{
+a=[11+R(14),21+R(40),40+R(40)][l];b=l?10+R(90-a):10+R(5);if(!l)a=10*Math.floor(a/10)+R(5)
+let sum=a+b; y=v==0?sum:b;t=v==0?a+' ＋ '+b+' ＝ □':v==1?sum+' － '+a+' ＝ □':a+' ＋ □ ＝ '+sum;h='把個位對齊，先算個位，再算十位。';break}
+case 2:{
+let n=l?1+R(5):0,k=1+R(8),end=n+k
+art='<svg viewBox="0 0 320 95" width="100%"><rect x="'+(14+21*n)+'" y="8" width="'+21*k+'" height="24" rx="4" fill="#e78157"/>'+seq(14).map(i=>'<path d="M'+(14+i*21)+' 36v18" stroke="#123"/><text x="'+(14+i*21)+'" y="75" text-anchor="middle" font-size="14">'+i+'</text>').join('')+'</svg>'
+t='尺上每格是 1 公分。橘色紙條'+(l==2?'再接上 '+c+' 公分後，共':'')+'長幾公分？';y=k+(l==2?c:0);unit='公分';h='先用右端的刻度減掉左端的刻度。';break}
+case 3:y=v?b:a+b;t=v==0?who+'有 '+a+' 顆'+obj+'，小文比他多 '+b+' 顆。小文有幾顆？':v==1?who+'原有一些'+obj+'，又撿到 '+a+' 顆，現在有 '+(a+b)+' 顆。原有幾顆？':who+'有 '+(a+b)+' 顆'+obj+'，比小文多 '+a+' 顆。小文有幾顆？';unit='顆';h=v?'從總數或較大的數減去已知的數。':'小文比較多，要把多的顆數加上去。';break
+case 4:{
+let n=3+R(4+l*3),m=n+R(5)-2;let blocks=(x,col,w)=>'<div style="display:grid;grid-template-columns:repeat('+w+',23px);gap:1px;width:max-content;margin:5px auto">'+seq(x).map(()=>'<i style="height:23px;background:'+col+'"></i>').join('')+'</div>'
+art='甲'+blocks(n,'#ed975b',3)+'乙'+blocks(m,'#329e99',l?4:3)
+t='每個小方格一樣大。'+(l==2?'甲和乙的面積相差幾格？':'比較甲、乙的面積。');if(l==2)y=Math.abs(n-m);else{choices=['甲較大','乙較大','一樣大'];y=choices[n>m?0:m>n?1:2]}h='分別數一數兩個圖形各有幾個方格。';break}
+case 5:t=who+'有 '+a+' 顆'+obj+'，上午又撿到 '+(b+c)+' 顆，下午送出 '+c+' 顆。還有幾顆？';y=a+b;h='先算上午結束時有幾顆，再扣掉送出的。';if(v==1){t='公車上有 '+(a+b)+' 人，下車 '+a+' 人，又上車 '+c+' 人。現在車上有幾人？';y=b+c;h='先減去下車的人，再加上上車的人。'}else if(v==2){t='三艘船分別載了 '+a+' 人、'+b+' 人和 '+c+' 人，共載了幾人？';y=a+b+c;h='先合起來兩艘船的人數，再加第三艘。'}break
+case 6:case 8:{
+let k=pick(u==6?[2,5,4,8]:[3,6,9,7]),n=1+R(l?9:5);y=k*n;t=v==0?k+' × '+n+' ＝ □':v==1?'每盒有 '+k+' 顆糖，'+n+' 盒共有幾顆糖？':k+' 的 '+n+' 倍是多少？';if(l==2&&v!=1){t=k+' × □ ＝ '+y;y=n}h='從 '+k+' 開始，每次再加 '+k+'，數數看。';break}
+case 7:{
+let hr=1+R(12),min=l==0?30*R(2):l==1?5*R(12):R(60)
+let hand=(angle,len,w,color)=>`<path d="M100 100v-${len}" transform="rotate(${angle} 100 100)" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`
+art='<svg viewBox="0 0 200 200" width="195"><circle cx="100" cy="100" r="98" fill="#fff7de"/>'+seq(60).map(i=>`<path d="M100 5v${i%5?4:9}" transform="rotate(${i*6} 100 100)" stroke="#184348"/>`).join('')+seq(12).map(i=>`<text x="${100+72*Math.sin(i*Math.PI/6)}" y="${106-72*Math.cos(i*Math.PI/6)}" text-anchor="middle">${i||12}</text>`).join('')+hand(hr*30+min/2,46,8,'#183f4a')+hand(min*6,83,4,'#d85132')+'</svg>'
+let time=(i,j)=>i+' 時 '+j+' 分';y=time(hr,min);choices=[y,time(hr%12+1,min),time(hr,(min+5)%60),time(hr,(min+30)%60)];t='時鐘是幾時幾分？';h='短針看時，紅色長針每一小格是 1 分。';break}
+case 9:{
+let names=pick([['紅杯','藍杯','黃杯'],['甲瓶','乙瓶','丙瓶']]),[x,z,w]=names,heavy=R(2),more=heavy?'重':'大',less=heavy?'輕':'小',word=heavy?'重量':'容量',ask=R(2)
+choices=names.slice(0,l?3:2);y=ask?x:choices.at(-1);t='比一比'+word+'。'+x+'比'+z+more+'，'+(l?(l==2?w+'比'+z+less:z+'比'+w+more)+'。':'')+'哪個最'+(ask?more:less)+'？';h='把每個杯子或瓶子按'+word+'排成一列。';break}}
+if(choices)for(let i=choices.length-1;i>0;i--){let j=R(i+1);[choices[i],choices[j]]=[choices[j],choices[i]]}
+return {u,t,y,h,art,choices,unit}}
+function start(){
+if(!cfg.ps.some(p=>p.on)||!cfg.u.length)return alert('請至少選一位玩家和一個單元。')
+if(g&&g.turn<g.total&&!confirm('開始新局會取代目前進度，確定嗎？'))return
+let ps=cfg.ps.filter(p=>p.on).map(p=>({...p,a:p.a.slice(),pos:0,score:0,streak:0,stats:units.map(()=>[0,0,0]),bag:[],seen:[]}))
+g={ps,total:ps.length*cfg.rounds,turn:0,u:cfg.u.slice(),auto:cfg.auto};save();play()}
+const cur=()=>g.ps[g.turn%g.ps.length],places=['碼頭','莒光樓','星星','古厝','機會','沙灘','風獅爺','星星','機會','燈塔','小公園','金門橋','機會','星星','老街','水獺灣','機會','回港路'],icons=[...'⛵🏯⭐🏠🎁🐚🦁⭐🎁🚨🌳🌉🎁⭐🏮🦦🎁🌊']
+function play(){
+if(g.turn>=g.total)return result()
+let p=cur()
+main.innerHTML=`<div class=row><button onclick="setup()">老師設定</button> 第 ${1+Math.floor(g.turn/g.ps.length)} / ${g.total/g.ps.length} 回合 <button onclick="if(confirm('現在結算？')){g.total=g.turn;save();result()}">提前結算</button></div><div id=board>${places.map((t,i)=>{let [r,c]=i<6?[1,i+1]:i<10?[i-4,6]:i<15?[5,15-i]:[19-i,1];return `<div class=tile style="grid-area:${r}/${c};${p.pos==i?'outline:4px solid #f48544':''}"><b>${icons[i]}</b>${t}<span>${g.ps.filter(x=>x.pos==i).map(x=>face(x)).join('')}</span></div>`}).join('')}<div id=isle>${face(p,75)}<br>輪到 ${esc(p.name)}<p>${'每次答對都能得分！'}</p><button class=go onclick="roll()">🎲 擲骰子</button></div></div><div class=row>${g.ps.map(x=>`<div class=score style="border-bottom:6px solid ${colors[x.a[5]]};${x==p?'background:#fff0c2':''}">${face(x,40)} ${esc(x.name)}<br>${x.score} 分</div>`).join('')}</div>`
+if(g.q)ask()}
+function roll(){
+if(g.q)return
+let p=cur(),d=1+R(6);p.pos=(p.pos+d)%18
+if(!p.bag.length)p.bag=g.u.slice()
+let u=p.bag.splice(R(p.bag.length),1)[0],q
+for(let i=0;i<24;i++){q=question(u,p.l);if(!p.seen.includes(q.t+q.art))break}
+p.seen.push(q.t+q.art)
+g.q={...q,d,bonus:places[p.pos]=='機會'?pick([2,3,5]):places[p.pos]=='星星'?3:0};save();play()}
+pop.oncancel=e=>{if(g?.q&&$('#board'))e.preventDefault()}
+function ask(){
+let q=g.q,p=cur()
+pop.innerHTML=`<div>${face(p,51)} ${esc(p.name)}　🎲 ${q.d} 步・${places[p.pos]} ${q.bonus?'答對加 '+q.bonus+' 分':''}</div><div class=q>${q.t}</div>${q.art}`+(q.done?`<h2>${q.gain?'答對了！＋'+q.gain+' 分':'答案是 '+q.y+q.unit}</h2><p>${q.h}</p><button class=go onclick="next()">${g.turn+1==g.total?'看成果':'下一位 →'}</button>`:(q.retry?'<p id=feedback>再試一次！'+q.h+'</p>':'')+(q.choices?q.choices.map((x,i)=>`<button class=ans onclick="answer(g.q.choices[${i}])">${x}</button>`).join(''):`<form onsubmit="event.preventDefault();answer($('#num').value)"><input required id=num class=ans inputmode=numeric pattern="[0-9]+" style="width:120px">${q.unit}<button class=go>送出</button></form>`))
+if(!pop.open)pop.showModal();pop.scrollTop=0;$('#num')?.focus()}
+function answer(x){
+let q=g.q,p=cur();if(q.done)return
+let ok=q.choices?x===q.y:+x===q.y
+if(!ok&&!q.retry){q.retry=true;save();return ask()}
+q.done=true;q.gain=ok?(q.retry?5:10)+q.bonus:0;p.score+=q.gain
+let s=p.stats[q.u];s[0]++;if(ok)s[q.retry?2:1]++
+p.streak=q.retry?Math.min(0,p.streak)-1:Math.max(0,p.streak)+1
+if(g.auto&&Math.abs(p.streak)==2){p.l=Math.max(0,Math.min(2,p.l+Math.sign(p.streak)));p.streak=0}
+save();ask()}
+function next(){pop.close();g.q=null;g.turn++;save();play()}
+function result(){
+let best=Math.max(...g.ps.map(p=>p.score))
+main.innerHTML='<h2>🏆 '+g.ps.filter(p=>p.score==best).map(p=>esc(p.name)).join('、')+'　'+best+' 分</h2><p>各單元顯示首次答對題數／作答題數</p>'+g.ps.map(p=>`<div class=paper>${face(p,54)} ${esc(p.name)}　${p.score} 分<p>${p.stats.map(([n,a,b],i)=>n?units[i]+' '+a+'/'+n+'（提示後答對 '+b+' 題）':'').filter(Boolean).join('　')}</p></div>`).join('')+'<p><button class=go onclick="setup()">回到設定</button></p>'}
+g?play():setup()
+</script><p id=status></p></html>
+
