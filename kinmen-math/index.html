@@ -1,25 +1,50 @@
 <!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>金門小島大富翁</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:2vw;max-width:1350px;background:#f9f6eb;color:#183f4a;font: bold 18px system-ui,"Microsoft JhengHei"}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:10px 0}button,input,select,label{font:inherit;color:inherit;border:2px solid #ceded8;background:white;border-radius:14px;padding:9px;max-width:100%}button,label,select{cursor:pointer}button:hover{border-color:#14756d;background:#e2faf4;color:#163846}button.go{background:#126c63;color:white;border-color:#126c63;padding:13px 24px}button.go:hover{background:#14514b}button:disabled{opacity:.45}label{display:inline-block;margin:3px;font-size:16px}label:has(:checked){background:#d6f2de;border-color:#74b795}input[type=checkbox]{accent-color:#15796d;transform:scale(1.25)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0}article,dialog,.paper{background:white;border:0;border-radius:24px;padding:18px;box-shadow:0 4px 0 #14374a12}article{border-top:7px solid var(--c);display:grid;grid-template-columns:32% 65%;align-items:center;gap:3%}article input[type=text]{width:100%}article select{font-size:16px;margin-top:6px}svg{vertical-align:middle}dialog{width:min(94vw,620px);color:inherit;text-align:center}dialog::backdrop{background:#103942aa}small{font-size:15px;color:#476663}#board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,minmax(96px,13vh));gap:6px;background:#94d5cf;border-radius:28px;padding:10px;margin:14px 0}.tile{background:#fffdf3;border-radius:16px;text-align:center;padding:5px;font-size:clamp(14px,1.5vw,21px);position:relative}.tile b{display:block;font-size:1.7em}.tile span{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}.tile span:not(:empty){background:#fff9;border-radius:16px}.tile svg{width:32%;max-height:48%}#isle{grid-area:2/2/5/6;text-align:center;align-self:center;font-size:clamp(18px,2vw,30px)}#isle button{font-size:1.15em}.score{flex:1;min-width:114px;background:white;border-radius:15px;padding:7px;text-align:center}.q{font-size:clamp(24px,3vw,34px);line-height:1.5;margin:18px auto}.ans{font-size:25px;margin:5px;min-width:80px}#feedback{color:#965519}details{margin:12px 0}summary{cursor:pointer}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tile{font-size:12px;padding:3px}#board{gap:3px;padding:4px;grid-template-rows:repeat(5,87px)}#isle button{font-size:17px}h1{font-size:25px}.tile svg{width:48%;max-height:32%}}
+*{box-sizing:border-box}body{margin:auto;padding:2vw;max-width:1520px;background:#f9f6eb;color:#183f4a;font: bold 18px system-ui,"Microsoft JhengHei"}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:10px 0}button,input,select,label{font:inherit;color:inherit;border:2px solid #ceded8;background:white;border-radius:14px;padding:9px;max-width:100%}button,label,select{cursor:pointer}button:hover{border-color:#14756d;background:#e2faf4;color:#163846}button.go{background:#126c63;color:white;border-color:#126c63;padding:13px 24px}button.go:hover{background:#14514b}button:disabled{opacity:.45}label{display:inline-block;margin:3px;font-size:16px}label:has(:checked){background:#d6f2de;border-color:#74b795}input[type=checkbox]{accent-color:#15796d;transform:scale(1.25)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0}article,dialog,.paper{background:white;border:0;border-radius:24px;padding:18px;box-shadow:0 4px 0 #14374a12}article{border-top:7px solid var(--c);display:grid;grid-template-columns:32% 65%;align-items:center;gap:3%}article input[type=text]{width:100%}article select{font-size:16px;margin-top:6px}svg{vertical-align:middle}dialog{width:min(94vw,620px);color:inherit;text-align:center}dialog::backdrop{background:#103942aa}small{font-size:15px;color:#476663}#board{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,minmax(96px,13vh));gap:6px;background:#94d5cf;border-radius:28px;padding:10px;margin:14px 0}.tile{background:#fffdf3;border-radius:16px;text-align:center;padding:5px;font-size:clamp(14px,1.5vw,21px);position:relative}.tile b{display:block;font-size:1.7em}.tile span{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}.tile span:not(:empty){background:#fff9;border-radius:16px}.tile svg{width:32%;max-height:48%}#isle{grid-area:2/2/5/6;text-align:center;align-self:center;font-size:clamp(18px,2vw,30px)}#isle button{font-size:1.15em}.score{flex:1;min-width:114px;background:white;border-radius:15px;padding:7px;text-align:center}.q{font-size:clamp(24px,3vw,34px);line-height:1.5;margin:18px auto}.ans{font-size:25px;margin:5px;min-width:80px}#feedback{color:#965519}details{margin:12px 0}summary{cursor:pointer}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tile{font-size:12px;padding:3px}#board{gap:3px;padding:4px;grid-template-rows:repeat(5,87px)}#isle button{font-size:17px}h1{font-size:25px}.tile svg{width:48%;max-height:32%}}
+
+body{background:#158899;color:#163e51;padding:1vw 2vw;font-family:"Microsoft JhengHei",sans-serif}header{color:white;text-shadow:0 3px #156781}header button{color:#184763}#vista{position:fixed;inset:0;width:100%;height:100%;z-index:-1}article,.paper,dialog{background:#fffdf2;border:3px solid white;box-shadow:0 5px #154f6555}article{display:block;padding:12px;border-top:7px solid var(--c)}.cards{gap:12px}.edit{display:grid;grid-template-columns:38% 1fr;align-items:center}.feat{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin:3px}.feat button{padding:3px 10px;background:#eff6e4}button{box-shadow:0 3px #13455d24}button.go{background:#ffcc59;color:#562f1a;border:2px solid #fff1a9;box-shadow:0 5px #bf6429}button.go:hover{background:#ffdf77}#board{grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));height:clamp(480px,72vh,860px);gap:5px;background:#07556c55;box-shadow:inset 0 0 0 3px #ffffff80;padding:8px}.tile{font-size:clamp(11px,1.3vw,20px);border-radius:12px;background:var(--land,#fff7d6);box-shadow:0 4px #b99669;display:grid;place-content:center;padding:0}.tile b{font-size:min(3.3vh,2.3vw)}.tile span{align-items:center}.tile span svg{width:45%;height:48%;filter:drop-shadow(0 1px 1px #123)}.tile span:has(svg:only-child) svg{width:75%;max-height:78%;height:78%}.tile i{position:absolute;top:0;right:0;background:#163e51;color:white;font: bold 13px sans-serif;border-radius:7px;padding:2px}.active{outline:4px solid #ffb934;z-index:2;transform:scale(1.06)}#isle{grid-area:2/2/8/14;background:#fff9e9f5;justify-self:center;padding:14px 30px;border-radius:26px;border:4px solid white;box-shadow:0 8px #00435845;max-width:96%;font-size:clamp(17px,2vw,26px)}.score{font-size:17px}.banner{background:#124f65ed;color:white;padding:8px 15px;border-radius:18px}.banner button{color:#16465b}.ans{font-size:clamp(19px,2vw,28px);padding:14px;margin:0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px}.q{font-size:clamp(21px,2.4vw,31px);text-align:left}dialog{width:min(94vw,760px)}.die{display:inline-block;color:white;background:#dc543b;line-height:.88;font-size:83px;border-radius:16px;box-shadow:0 5px #942c27;margin:12px}.flying{animation:toss .95s both}@keyframes toss{0%{transform:translate(-90px,35px) rotate(-100deg) scale(.5)}45%{transform:translateY(-84px) rotate(430deg) scale(1.3)}78%{transform:translateY(0) rotate(720deg)}90%{transform:translateY(-18px) rotate(710deg)}100%{transform:rotate(720deg)}}.boat{animation:bob 5s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(24px,-9px)}}#status{color:white}button:active{transform:translateY(2px)}@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:670px){.cards{grid-template-columns:1fr}#board{grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(14,1fr);height:730px;gap:3px;padding:4px}#isle{grid-area:2/2/14/8;padding:10px}.tile b{font-size:16px}.tile i{font-size:10px}.score{min-width:29%;font-size:14px}.answers{margin:10px 0}header button{font-size:14px}}
 </style>
-<header><h1>🏝️ 金門小島大富翁</h1><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">全螢幕</button></header><main></main><dialog id="pop"></dialog>
-<script>
-const $=s=>document.querySelector(s),main=$('main'),pop=$('dialog'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],seq=n=>Array.from({length:n},(_,i)=>i),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),colors=['#f68f71','#edbc47','#5ab9a3','#75b4ee','#ab92e1','#ed8db1'],units=['200以內的數','二位數直式加減','量長度','加減關係','面積比較','兩步驟加減','2、5、4、8的乘法','幾時幾分','3、6、9、7的乘法','容量與重量'],key='km2a.v1'
-let cfg={ps:[1,2,3,4,6,7].map((n,i)=>({n,name:n+'號',on:true,l:1,a:[i%4,i%5,i%3,i%4,i%3,i]})),u:[5,6,7,8,9],rounds:3,auto:false},g
+<svg id="vista" viewBox="0 0 1440 920" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#187ea3"/><stop offset=".55" stop-color="#40c7c5"/><stop offset="1" stop-color="#126b9e"/></linearGradient>
+<pattern id="wave" width="124" height="77" patternUnits="userSpaceOnUse"><path d="M5 20q10 9 20 0q10 9 20 0M72 62q8 6 16 0" stroke="#e3ffff" stroke-width="3" fill="none" opacity=".35"/></pattern>
+<g id="tree"><ellipse rx="29" ry="8" fill="#408858"/><path d="M0 0v-44" stroke="#76452c" stroke-width="10"/><circle cy="-45" r="30" fill="#147758"/><circle cx="-7" cy="-56" r="23" fill="#46ae57"/><circle cx="-13" cy="-63" r="11" fill="#99dc64"/></g>
+<g id="house"><path d="M0 0h120v66H0" fill="#fff0c8"/><path d="M-19 -42Q60 1 139 -42L119 -9L139 5H-19L1 -9Z" fill="#ab3929"/><path d="M-18 -42Q60 1 138 -42M-18 3H138" fill="none" stroke="#ff8650" stroke-width="8"/><path d="M48 66V24H73V66M10 23h24v24H10M86 23h24v24H86" fill="#315169" stroke="#bf6442" stroke-width="5"/></g>
+<g id="ship"><path d="M0 0H110L90 22H20Z" fill="#a5482f"/><path d="M51 0V-104" stroke="#623d35" stroke-width="5"/><path d="M46 -92L7 -10H46Z" fill="#ffca51"/><path d="M57 -88Q91 -60 101 -10H57Z" fill="ivory"/><path d="M52 -105L86 -96L52 -86" fill="#f55d42"/></g></defs>
+<rect width="1440" height="920" fill="url(#water)"/><rect width="1440" height="920" fill="url(#wave)"/>
+<path id="coast" d="M185 440Q118 252 372 253Q492 88 692 238Q849 300 980 215Q1220 139 1198 348Q1380 484 1185 570Q1131 776 905 689Q721 802 578 670Q320 755 305 579Q135 584 185 440" fill="#9ecd62" stroke="#ffffff82" stroke-width="76"/><use href="#coast" style="stroke:#ffdd92"/><path d="M185 440Q118 252 372 253Q492 88 692 238Q849 300 980 215Q1220 139 1198 348Q1380 484 1185 570Q1131 776 905 689Q721 802 578 670Q320 755 305 579Q135 584 185 440" fill="#a6d768" stroke="#ffdc95" stroke-width="37"/>
+<path d="M218 445Q392 346 457 512T787 481T1198 421" fill="none" stroke="#f9e2a4" stroke-width="35"/>
+<use href="#house" x="270" y="350"/><use href="#house" x="385" y="388"/><use href="#house" x="995" y="517"/>
+<g transform="translate(1060 390)"><path d="M-37 0L-20 -139H20L37 0" fill="#fffbe0"/><path d="M-26 -92H26L30 -59H-30M-33 -18H33L37 0H-37" fill="#ee6741"/><rect x="-21" y="-168" width="42" height="33" fill="#ffd566" stroke="#1e5364" stroke-width="6"/><path d="M-36 -169L0 -201L36 -169M-35 -135H35V-126H-35" fill="#264758"/></g>
+<use href="#tree" x="242" y="425"/><use href="#tree" x="310" y="513"/><use href="#tree" x="406" y="580"/><use href="#tree" x="501" y="320"/><use href="#tree" x="1145" y="416"/><use href="#tree" x="960" y="391"/><use href="#tree" x="1134" y="581"/><use href="#tree" x="920" y="606"/><use href="#tree" x="580" y="626"/><use href="#tree" x="365" y="329"/><use href="#tree" x="465" y="287"/><use href="#tree" x="985" y="303"/>
+<g class="boat"><use href="#ship" x="145" y="715"/><use href="#ship" x="1210" y="269"/></g></svg>
+<header><h1>🏝️ 金門小島大富翁</h1><div><button onclick="manage()">老師管理</button> <button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">全螢幕</button></div></header><main></main><dialog id="pop"></dialog><dialog id="admin"></dialog><p id=status></p><script>
+const $=s=>document.querySelector(s),main=$('main'),pop=$('dialog'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],seq=n=>Array.from({length:n},(_,i)=>i),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),colors=['#f68f71','#edbc47','#5ab9a3','#75b4ee','#ab92e1','#ed8db1'],units=['200以內的數','二位數直式加減','量長度','加減關係','面積比較','兩步驟加減','2、5、4、8的乘法','幾時幾分','3、6、9、7的乘法','容量與重量'],key='km2a.v3'
+let cfg={ps:[1,2,3,4,6,7].map((n,i)=>({n,name:n+'號',on:true,l:1,a:[i%4,i%5,i%3,i%4,i%3,i]})),u:[5,6,7,8,9],mode:0,minutes:20,rounds:5,auto:false},g
 try{let v=JSON.parse(localStorage.getItem(key));if(v){cfg=v.cfg;g=v.g}}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify({cfg,g}))}catch{ $('#status').textContent='瀏覽器無法儲存，請勿重新整理'}}
+function save(){broadcast();try{localStorage.setItem(key,JSON.stringify({cfg,g}))}catch{ $('#status').textContent='瀏覽器無法儲存，請勿重新整理'}}
 function face(p,w=88){
 let [s,h,e,m,x,c]=p.a,hair=['#382f37','#704532','#323b57','#482838','#98583b'][h],skin=['#ffe1be','#f2bc8b','#cb8862','#985e47'][s]
 return `<svg width="${w}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="${colors[c]}"/><path fill="${hair}" d="M11 77Q1 5 50 6Q98 4 89 77Z"/><g fill="${skin}"><circle cx="16" cy="56" r="9"/><circle cx="84" cy="56" r="9"/><rect x="16" y="17" width="68" height="72" rx="32"/></g><path fill="${hair}" d="${['M14 46Q4 8 48 8T86 46L59 26Q42 42 14 46','M12 40Q10 5 51 7T87 40H56L50 29L47 40Z','M13 43L8 18L28 22L37 3L50 15L71 3L72 20L90 17L84 45Q45 19 13 43','M12 54Q6 7 51 7T88 50Q63 46 45 22Q39 41 12 54','M12 41Q0 23 22 21Q19 3 41 11Q55 -2 66 13Q86 9 84 26Q99 38 80 42L52 27Z'][h]}"/><g stroke="#322d39" stroke-width="3" fill="none" stroke-linecap="round">${[34,66].map(i=>e==1?`<path d="M${i-6} 55q6 -10 12 0"/>`:`<ellipse cx="${i}" cy="53" rx="${e?5:2}" ry="5" fill="#322d39"/>`).join('')}<path d="M41 69${['q9 10 18 0','h18','q9 16 18 0Z','q4 6 9 0q4 6 9 0'][m]}"/>${x==1?'<circle cx="33" cy="54" r="12"/><circle cx="67" cy="54" r="12"/><path d="M45 54h10"/>':''}</g>${x==2?'<path fill="#fff177" d="M73 9l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1Z"/>':''}</svg>`}
-function edit(i){let p=cfg.ps[i];pop.innerHTML='<h2>'+esc(p.name)+' 的造型屋</h2>'+face(p,170)+['膚色','髮型','眼睛','嘴巴','配件','底色'].map((t,j)=>`<p>${t}　<button onclick="change(${i},${j})">換一個 ↻</button></p>`).join('')+'<button class=go onclick="pop.close();setup()">完成</button>';if(!pop.open)pop.showModal()}
-function change(i,j){let a=cfg.ps[i].a;a[j]=(a[j]+1)%[4,5,3,4,3,6][j];save();edit(i)}
 function opts(a,v){return a.map((t,i)=>`<option value="${i}" ${i==v?'selected':''}>${t}</option>`).join('')}
-function setup(){
-main.innerHTML=`<div class=row><h2>今天誰要上島？</h2>${g?'<button class=go onclick="play()">繼續上一局</button>':''}</div><small>勾選出席座號，點頭像捏臉。老師可分別設定起始程度，開始後隱藏設定。</small><div class=cards>${cfg.ps.map((p,i)=>`<article style="--c:${colors[i]}"><button style="padding:3px" onclick="edit(${i})">${face(p,'100%')}捏臉</button><div><label><input type=checkbox ${p.on?'checked':''} onchange="cfg.ps[${i}].on=this.checked;save()"> ${p.n} 號</label><input aria-label="暱稱" type=text maxlength=6 value="${esc(p.name)}" onchange="cfg.ps[${i}].name=this.value.trim()||'${p.n}號';save()"><select onchange="cfg.ps[${i}].l=+this.value;save()">${opts(['暖身・小數字','標準・課堂練習','挑戰・推理應用'],p.l)}</select></div></article>`).join('')}</div>
-<div class=paper><div class=row>出題範圍 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
-<div class=row><label>每人 <select onchange="cfg.rounds=+this.selectedOptions[0].text;save()">${opts([1,3,5,8,10,15],[1,3,5,8,10,15].indexOf(cfg.rounds))}</select> 回合</label><label><input type=checkbox ${cfg.auto?'checked':''} onchange="cfg.auto=this.checked;save()"> 個別自動調整</label><button class=go onclick="start()">開始旅行 →</button></div>
-<details><summary>玩法與程度調整</summary><p>共用一台裝置，依座號輪流擲骰走格。每格都要答題，首次答對得 10 分，看提示後答對得 5 分。星星格或機會格答對再加分。每人回合相同，總分最高獲勝，可並列。</p><p>每位玩家會輪流練到勾選的單元。開啟自動調整後，連續兩題首次答對升一級，連續兩題需要提示降一級。每局結束可查看各單元首次答對率。遊戲只在這台裝置的同一瀏覽器保存最近一局。</p></details></div>`}
+
+const admin=$('#admin'),remote=location.hash=='#teacher',counts=[4,5,3,4,3,6]
+let link,peer,room='',busy=false,view='setup',pin='',last=null
+function broadcast(){if(link?.open&&g&&!remote)try{link.send({id:g.id,over:g.over,rows:g.ps.map(p=>[p.n,p.score]),log:g.log.slice(-6)})}catch{disconnect()}}
+if(location.hash.startsWith('#class=')){
+try{let names=decodeURIComponent(atob(location.hash.slice(7))).split(',')
+if(names.length==6){cfg.ps.forEach((p,i)=>p.name=names[i].slice(0,8));save()}}catch{}
+history.replaceState(null,'',location.pathname+location.search)}
+function card(p,i){return `<article style="--c:${colors[p.n==7?5:p.n==6?4:p.n-1]}"><div class=row><label><input type=checkbox ${p.on?'checked':''} onchange="cfg.ps[${i}].on=this.checked;save()"> ${p.n} 號</label><input aria-label="暱稱" type=text style="width:42%" maxlength=8 value="${esc(p.name)}" onchange="cfg.ps[${i}].name=this.value.trim()||'${p.n}號';save()"></div><div class=edit><div style="text-align:center">${face(p,'95%')}<button onclick="styleFace(${i},-1)">隨機造型</button></div><div>${['膚色','髮型','眼睛','嘴巴','配件','底色'].map((t,j)=>`<div class=feat><button onclick="styleFace(${i},${j},-1)">‹</button>${t} ${p.a[j]+1}<button onclick="styleFace(${i},${j},1)">›</button></div>`).join('')}</div></div></article>`}
+function styleFace(i,j,d){let p=cfg.ps[i];if(j<0)p.a=counts.map(n=>R(n));else p.a[j]=(p.a[j]+counts[j]+d)%counts[j];save();document.querySelectorAll('article')[i].outerHTML=card(p,i)}
+function setup(){view='setup';main.innerHTML=`<div class="row banner"><strong>01　選擇船員・設計你的造型</strong>${g?'<button onclick="play()">返回上一局</button>':''}</div><div class=cards>${cfg.ps.map(card).join('')}</div><div class=paper><details><summary>老師備課｜個別難度與自動調整</summary>${cfg.ps.map((p,i)=>`<label>${p.n}號 <select onchange="cfg.ps[${i}].l=+this.value;save()">${opts(['暖身','標準','挑戰'],p.l)}</select></label>`).join('')}<label><input type=checkbox ${cfg.auto?'checked':''} onchange="cfg.auto=this.checked;save()">連對或連錯兩題調整難度</label></details>
+`+`
+<div class=row>出題範圍 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
+
+<div class=row><label>模式 <select onchange="cfg.mode=+this.value;save();setup()">${opts(['回合制','時間制','不限時'],cfg.mode)}</select></label>
+${cfg.mode==2?'由老師結算':`<label>${cfg.mode?'全班':'每人'} <input type=number min=1 max=120 style="width:90px" value="${cfg.mode?cfg.minutes:cfg.rounds}" onchange="this.value=cfg[cfg.mode?'minutes':'rounds']=Math.max(1,Math.min(120,Math.floor(+this.value)||1));save()"> ${cfg.mode?'分鐘':'回合'}</label>`}
+<button class=go onclick="start()">出發環島 →</button></div><details><summary>遊戲規則</summary>順時針前進，答對占領空地並得 1 分，自己的地盤也能得分。從連對第二題開始每次多得 1 分。到別人的地盤答對不計分、保留連答，答錯轉 1 分給地主，允許負分。答錯中斷連答。時間到立即停止，未作答的題目不計分。最高分獲勝，可並列。</details></div>`}
 function range(a,b){cfg.u=seq(b-a).map(i=>i+a);save();setup()}
+
 function question(u,l){
 let a=2+R([6,16,31][l]),b=1+R(a-1),c=1+R(9),v=R(3),t,y,h,art='',choices=null,unit='',obj=pick(['貝殼','石頭','彈珠']),who=pick(['小安','阿禾','小魚','小晴'])
 switch(u){
@@ -51,45 +76,128 @@ let time=(i,j)=>i+' 時 '+j+' 分';y=time(hr,min);choices=[y,time(hr%12+1,min),t
 case 9:{
 let names=pick([['紅杯','藍杯','黃杯'],['甲瓶','乙瓶','丙瓶']]),[x,z,w]=names,heavy=R(2),more=heavy?'重':'大',less=heavy?'輕':'小',word=heavy?'重量':'容量',ask=R(2)
 choices=names.slice(0,l?3:2);y=ask?x:choices.at(-1);t='比一比'+word+'。'+x+'比'+z+more+'，'+(l?(l==2?w+'比'+z+less:z+'比'+w+more)+'。':'')+'哪個最'+(ask?more:less)+'？';h='把每個杯子或瓶子按'+word+'排成一列。';break}}
-if(choices)for(let i=choices.length-1;i>0;i--){let j=R(i+1);[choices[i],choices[j]]=[choices[j],choices[i]]}
+
+let theme=pick(['海島運動會','親子園遊會','班級同樂會','社區市集'])
+if(u==0){
+if(v==1){let low=choices[1],high=y;t='碼頭按照號碼由小到大排隊上船。小安拿到 '+low+' 號，小晴拿到 '+high+' 號。兩人都準時到，哪個號碼比較晚上船？'}
+else t=(v?'集點卡每闖過一關就能往後數一個號碼。':'紀念章照固定規律編號，其中一個號碼被貼紙蓋住了。')+t}
+if(u==1)t=[theme+'上，一杯果汁賣 '+a+' 元，一份地瓜球賣 '+b+' 元。小晴各買一份，剛好用完口袋裡的錢。她原有多少元？','岸上有 '+(a+b)+' 隻海鳥，遊船靠岸時飛走 '+a+' 隻，其他的都留在原地。岸上還有幾隻海鳥？',theme+'要準備 '+(a+b)+' 張邀請卡，全班已經做好 '+a+' 張，還要做幾張才剛好夠？'][v]
+if(u==2)t='小安在做書籤，把剪好的紙條放到尺上。請看清楚兩端的位置。'+t
+if(u==3)t='尋寶活動結束了，大家把自己的收藏拿出來比一比。'+t
+if(u==4)t='設計師用正方形磁磚拼出兩個圖案，只比較有顏色的部分。'+t
+if(u==5)t=theme+'那天，'+t
+if(u==6||u==8){
+let k=pick(u==6?[2,5,4,8]:[3,6,9,7]),n=2+R(l?8:4),m=k*n,extra=1+R(6)
+let [item,box,measure]=pick([['鳳梨酥','盒','個'],['明信片','袋','張'],['玻璃珠','包','顆'],['海星貼紙','組','張']])
+let j=l==2?v:l&&v==1?2:0
+t=[theme+'當天，老師買了 '+n+' '+box+item+'。每'+box+'有 '+k+' '+measure+'，全部打開後，共有幾'+measure+item+'？','小安準備了 '+m+' '+measure+item+'，每'+box+'裝 '+k+' '+measure+'，剛好全部裝完。他裝了幾'+box+'？',theme+'準備了 '+n+' '+box+item+'，每'+box+'有 '+k+' '+measure+'，另外還有 '+extra+' '+measure+' 散裝的。只算裝好的部分，共有幾'+measure+'？'][j]
+y=j==1?n:m;h='每份有 '+k+' '+measure+'，可以用乘法算出全部的數量。'}
+if(u==7)t=pick(['遊船準時離開碼頭，牆上的鐘停在出發的那一刻。請幫船長寫下出發時間。','老師請值日生記錄活動結束的時間。請看鐘面，選出正確的紀錄。','小晴想把抵達燈塔的時間寫在旅行日記裡。請讀出當時的鐘面。'])
+if(u==9)t='自然課上，小組把實驗結果記在紙上。請依照紀錄判斷。'+t
+if(!choices){let pool=[1,-1,2,-2,10,-10,3,5].map(x=>x+y).filter(x=>x>=0&&x<=200);choices=[y];while(choices.length<4)choices.push(pool.splice(R(pool.length),1)[0])}
+for(let i=choices.length-1;i>0;i--){let j=R(i+1);[choices[i],choices[j]]=[choices[j],choices[i]]}
 return {u,t,y,h,art,choices,unit}}
 function start(){
 if(!cfg.ps.some(p=>p.on)||!cfg.u.length)return alert('請至少選一位玩家和一個單元。')
-if(g&&g.turn<g.total&&!confirm('開始新局會取代目前進度，確定嗎？'))return
+if(g&&!g.over&&!confirm('開始新局會取代目前進度，確定嗎？'))return
 let ps=cfg.ps.filter(p=>p.on).map(p=>({...p,a:p.a.slice(),pos:0,score:0,streak:0,stats:units.map(()=>[0,0,0]),bag:[],seen:[]}))
-g={ps,total:ps.length*cfg.rounds,turn:0,u:cfg.u.slice(),auto:cfg.auto};save();play()}
-const cur=()=>g.ps[g.turn%g.ps.length],places=['碼頭','莒光樓','星星','古厝','機會','沙灘','風獅爺','星星','機會','燈塔','小公園','金門橋','機會','星星','老街','水獺灣','機會','回港路'],icons=[...'⛵🏯⭐🏠🎁🐚🦁⭐🎁🚨🌳🌉🎁⭐🏮🦦🎁🌊']
+g={id:crypto.randomUUID(),ps,log:[],land:Array(40).fill(null),mode:cfg.mode,end:cfg.mode==1?Date.now()+60000*cfg.minutes:null,total:cfg.mode==0?ps.length*cfg.rounds:null,turn:0,u:cfg.u.slice(),auto:cfg.auto};save();play()}
+const cur=()=>g.ps[g.turn%g.ps.length]
+
+const icons=Array.from('⛵🌲🏯🐚🦀🍉🌻🏡🦋🐟🐬🌴🦁🌊🍦🌸🦜🐢🏰🌵'),dice=['⚀','⚁','⚂','⚃','⚄','⚅'],wait=n=>new Promise(r=>setTimeout(r,n))
+function scoreboard(){return g.ps.map(p=>`<div class=score style="border-bottom:6px solid ${colors[cfg.ps.findIndex(x=>x.n==p.n)]};${cur()==p?'background:#ffdc84':''}">${face(p,36)} ${esc(p.name)}　${p.score} 分<br><small>⚑ ${g.land.filter(n=>n===p.n).length} 格　連對 ${p.run||0}</small></div>`).join('')}
+function tiles(){
+let w=innerWidth<=670?8:14,h=22-w,p=cur()
+return seq(40).map(i=>{let a=w-1,b=h-1,[r,c]=i<a?[1,i+1]:i<a+b?[i-a+1,w]:i<2*a+b?[h,w-(i-a-b)]:[41-i,1],owner=g.land[i]
+return `<div class="tile ${p.pos===i?'active':''}" style="grid-area:${r}/${c};--land:${owner?colors[cfg.ps.findIndex(x=>x.n===owner)]:'#fffae4'}"><b>${icons[i%icons.length]}</b>${i+1}<span>${g.ps.filter(s=>s.pos===i).map(s=>face(s)).join('')}</span>${owner?'<i>⚑'+owner+'</i>':''}</div>`}).join('')}
 function play(){
-if(g.turn>=g.total)return result()
+view='board';if(g.over)return result()
+if(expired())return
 let p=cur()
-main.innerHTML=`<div class=row><button onclick="setup()">老師設定</button> 第 ${1+Math.floor(g.turn/g.ps.length)} / ${g.total/g.ps.length} 回合 <button onclick="if(confirm('現在結算？')){g.total=g.turn;save();result()}">提前結算</button></div><div id=board>${places.map((t,i)=>{let [r,c]=i<6?[1,i+1]:i<10?[i-4,6]:i<15?[5,15-i]:[19-i,1];return `<div class=tile style="grid-area:${r}/${c};${p.pos==i?'outline:4px solid #f48544':''}"><b>${icons[i]}</b>${t}<span>${g.ps.filter(x=>x.pos==i).map(x=>face(x)).join('')}</span></div>`}).join('')}<div id=isle>${face(p,75)}<br>輪到 ${esc(p.name)}<p>${'每次答對都能得分！'}</p><button class=go onclick="roll()">🎲 擲骰子</button></div></div><div class=row>${g.ps.map(x=>`<div class=score style="border-bottom:6px solid ${colors[x.a[5]]};${x==p?'background:#fff0c2':''}">${face(x,40)} ${esc(x.name)}<br>${x.score} 分</div>`).join('')}</div>`
+main.innerHTML=`<div class="row banner"><button onclick="if(unlock())setup()">設定</button><strong id=clock>${clock()}</strong><button onclick="if(unlock()&&confirm('要結算這一局嗎？'))finish()">結算</button></div><div id=board>${tiles()}<div id=isle>${face(p,72)}<br>${esc(p.name)} 的回合<p>${g.msg||'從第 1 站啟航，沿海岸順時針前進'}</p><button class=go onclick="roll()">🎲 拋骰子</button></div></div><div class=row id=scores>${scoreboard()}</div>`
 if(g.q)ask()}
-function roll(){
-if(g.q)return
-let p=cur(),d=1+R(6);p.pos=(p.pos+d)%18
+function clock(){return g.mode==1?'⏳ '+Math.floor(Math.max(0,Math.ceil((g.end-Date.now())/1000))/60)+' 分 '+Math.max(0,Math.ceil((g.end-Date.now())/1000))%60+' 秒':'第 '+(Math.floor(g.turn/g.ps.length)+1)+(g.total?' / '+g.total/g.ps.length:'')+' 回合'}
+function expired(){if(g?.end&&!g.over&&Date.now()>=g.end){finish();return true}return false}
+function finish(){g.over=true;g.q=null;busy=false;pop.close();save();result()}
+setInterval(()=>{if(!remote&&g&&!g.over&&!expired()&&$('#clock'))$('#clock').textContent=clock()},500)
+window.addEventListener('resize',()=>{if($('#board')&&!busy&&!pop.open)play()})
+async function roll(){
+if(busy||g.q||g.over||expired())return
+busy=true;let p=cur(),d=1+R(6),isle=$('#isle')
+isle.innerHTML='<div class="die flying">'+dice[d-1]+'</div><br>骰子飛起來了！'
+for(let i=0;i<10;i++){await wait(85);if(g.over)return;isle.firstChild.textContent=dice[i==9?d-1:R(6)]}
+await wait(330)
+for(let i=0;i<d;i++){if(g.over)return;p.pos=(p.pos+1)%40;$('#board').innerHTML=tiles()+'<div id=isle><div class=die>'+dice[d-1]+'</div><br>前進 '+d+' 格</div>';await wait(175)}
+if(g.over)return
 if(!p.bag.length)p.bag=g.u.slice()
 let u=p.bag.splice(R(p.bag.length),1)[0],q
 for(let i=0;i<24;i++){q=question(u,p.l);if(!p.seen.includes(q.t+q.art))break}
-p.seen.push(q.t+q.art)
-g.q={...q,d,bonus:places[p.pos]=='機會'?pick([2,3,5]):places[p.pos]=='星星'?3:0};save();play()}
-pop.oncancel=e=>{if(g?.q&&$('#board'))e.preventDefault()}
+p.seen.push(q.t+q.art);p.seen=p.seen.slice(-30)
+g.q={...q,d};busy=false;save();play()}
+pop.oncancel=e=>e.preventDefault()
 function ask(){
-let q=g.q,p=cur()
-pop.innerHTML=`<div>${face(p,51)} ${esc(p.name)}　🎲 ${q.d} 步・${places[p.pos]} ${q.bonus?'答對加 '+q.bonus+' 分':''}</div><div class=q>${q.t}</div>${q.art}`+(q.done?`<h2>${q.gain?'答對了！＋'+q.gain+' 分':'答案是 '+q.y+q.unit}</h2><p>${q.h}</p><button class=go onclick="next()">${g.turn+1==g.total?'看成果':'下一位 →'}</button>`:(q.retry?'<p id=feedback>再試一次！'+q.h+'</p>':'')+(q.choices?q.choices.map((x,i)=>`<button class=ans onclick="answer(g.q.choices[${i}])">${x}</button>`).join(''):`<form onsubmit="event.preventDefault();answer($('#num').value)"><input required id=num class=ans inputmode=numeric pattern="[0-9]+" style="width:120px">${q.unit}<button class=go>送出</button></form>`))
-if(!pop.open)pop.showModal();pop.scrollTop=0;$('#num')?.focus()}
-function answer(x){
-let q=g.q,p=cur();if(q.done)return
-let ok=q.choices?x===q.y:+x===q.y
-if(!ok&&!q.retry){q.retry=true;save();return ask()}
-q.done=true;q.gain=ok?(q.retry?5:10)+q.bonus:0;p.score+=q.gain
-let s=p.stats[q.u];s[0]++;if(ok)s[q.retry?2:1]++
-p.streak=q.retry?Math.min(0,p.streak)-1:Math.max(0,p.streak)+1
+let p=cur(),q=g.q,n=g.land[p.pos]
+pop.innerHTML=`<div>${face(p,46)} ${esc(p.name)}　🎲 ${q.d} 步・第 ${p.pos+1} 站　${n?(n==p.n?'自己的地盤':n+' 號的地盤'):'無人占領'}</div><div class=q>${q.t}</div>${q.art}`+(q.done?`<h2>${q.message}</h2><p>正確答案　${q.y}${q.unit}</p><p>${q.h}</p><button class=go onclick="next()">${g.turn+1===g.total?'看成果':'下一位 →'}</button>`:`<div class=answers>${q.choices.map((x,i)=>`<button class=ans onclick="answer(${i})">${'ABCD'[i]}　${x}${q.unit}</button>`).join('')}</div>`)
+if(!pop.open)pop.showModal();pop.scrollTop=0}
+function answer(i){
+if(expired()||!g.q||g.q.done)return
+let q=g.q,p=cur(),ok=q.choices[i]===q.y,owner=g.ps.find(x=>x.n===g.land[p.pos]),s=p.stats[q.u]
+q.done=true;s[0]++;if(ok)s[1]++
+p.run=ok?(p.run||0)+1:0;p.streak=ok?Math.max(0,p.streak)+1:Math.min(0,p.streak)-1
 if(g.auto&&Math.abs(p.streak)==2){p.l=Math.max(0,Math.min(2,p.l+Math.sign(p.streak)));p.streak=0}
-save();ask()}
-function next(){pop.close();g.q=null;g.turn++;save();play()}
-function result(){
-let best=Math.max(...g.ps.map(p=>p.score))
-main.innerHTML='<h2>🏆 '+g.ps.filter(p=>p.score==best).map(p=>esc(p.name)).join('、')+'　'+best+' 分</h2><p>各單元顯示首次答對題數／作答題數</p>'+g.ps.map(p=>`<div class=paper>${face(p,54)} ${esc(p.name)}　${p.score} 分<p>${p.stats.map(([n,a,b],i)=>n?units[i]+' '+a+'/'+n+'（提示後答對 '+b+' 題）':'').filter(Boolean).join('　')}</p></div>`).join('')+'<p><button class=go onclick="setup()">回到設定</button></p>'}
-g?play():setup()
-</script><p id=status></p></html>
+if(owner&&owner!==p){if(!ok){p.score--;owner.score++}q.message=ok?'答對！安全通過，不加扣分':'答錯，轉 1 分給 '+owner.n+' 號'}
+else if(ok){let add=p.run>1?2:1;p.score+=add;g.land[p.pos]=p.n;q.message=(owner?'守住地盤':'插旗成功')+(add==2?'！連答獎勵，共 ＋2 分':'！＋1 分')}
+else q.message='答錯了，分數不變'
+$('#scores').innerHTML=scoreboard();save();ask()}
+function next(){if(expired())return;pop.close();g.turn++;g.q=null;if(g.turn===g.total)return finish();save();play()}
+function result(){view='result';let best=Math.max(...g.ps.map(p=>p.score))
+main.innerHTML='<div class=paper><h2>🏆 '+g.ps.filter(p=>p.score===best).map(p=>esc(p.name)).join('、')+'　'+best+' 分</h2><p>各單元答對題數／作答題數</p>'+g.ps.map(p=>`<hr>${face(p,52)} ${esc(p.name)}　${p.score} 分　⚑ ${g.land.filter(n=>n===p.n).length} 格<p>${p.stats.map(([n,a],i)=>n?units[i]+' '+a+'/'+n:'').filter(Boolean).join('　')}</p>`).join('')+'<button class=go onclick="setup()">回到設定</button></div>'}
 
+function unlock(){if(busy)return false;return !pin||prompt('輸入本堂課老師密碼')===pin}
+function changeScore(n,d){
+if(!g||g.over||expired()||![1,-1].includes(d))return
+let p=g.ps.find(x=>x.n===n);if(!p)return
+p.score+=d;g.log.push(n+' 號 '+(d>0?'補回 1 分':'扣 1 分')+' → '+p.score+' 分');save()
+if($('#scores'))$('#scores').innerHTML=scoreboard()
+if(admin.open)panel()
+}
+function actions(rows,log,over){return (over?'本局已結束':rows.map(([n,s])=>`<p class=row><b>${+n} 號　${+s} 分</b><span><button onclick="adjust(${+n},-1)">扣 1 分</button> <button onclick="adjust(${+n},1)">補 1 分</button></span></p>`).join(''))+'<small>'+log.slice(-5).map(esc).join('<br>')+'</small>'}
+function adjust(n,d){if(!confirm('確認為 '+n+' 號'+(d<0?'扣除':'補回')+' 1 分？'))return
+if(!remote)return changeScore(n,d)
+if(link?.open&&last)link.send({id:last.id,n,d});else alert('連線中斷，請重新配對')}
+function manage(){if(remote||busy||!unlock())return
+if(!pin){let s=prompt('請老師設定本堂課 4～8 位數密碼，設定時請先暫停投影。重新載入會解除管理鎖。');if(!/^\d{4,8}$/.test(s||''))return;pin=s}
+panel();admin.showModal()}
+function panel(){admin.innerHTML='<div class=row><b>老師管理</b><button onclick="admin.close()">關閉</button></div>'+(g?actions(g.ps.map(p=>[p.n,p.score]),g.log,g.over):'<p>開局後可調整分數</p>')+'<hr><p id=net>'+esc(room)+'</p><button onclick="connect(false)">產生配對碼</button> <button onclick="disconnect();panel()">中斷連線</button><p>手機開啟老師端，輸入配對碼。核對手機顯示的驗證數字後才允許連線。請勿將配對碼投影給全班。</p>'}
+function notice(s){room=s;if($('#net'))$('#net').textContent=s;$('#status').textContent=link?.open?'● 老師已連線':peer?'正在配對或等待連線':''}
+function disconnect(){let old=peer;peer=null;link=null;last=null;old?.destroy();notice('已斷線');if(remote)$('#control').innerHTML=''}
+function randomCode(){return String(crypto.getRandomValues(new Uint32Array(1))[0]%90000000+10000000)}
+async function connect(phone){
+let code=phone?$('#code').value.trim():randomCode()
+if(!/^\d{8}$/.test(code))return notice('請輸入 8 位配對碼')
+disconnect();notice('連線中…')
+try{
+if(!window.Peer)await new Promise((res,rej)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.append(s);setTimeout(rej,12000)})
+let id='kinmen2a-'+code,me=peer=phone?new Peer():new Peer(id)
+me.on('error',()=>{if(peer===me)notice('配對失敗，請檢查網路或重新產生配對碼')})
+me.on('open',()=>{if(peer!==me)return;if(!phone)return notice('配對碼　'+code)
+let token=randomCode().slice(-4);notice('驗證數字 '+token+'，請在遊戲端核對並允許。')
+let c=me.connect(id,{reliable:true,metadata:{token}});bind(c,true)})
+me.on('connection',c=>{if(phone||link||!admin.open||peer!==me)return c.close()
+let token=c.metadata?.token
+if(!/^\d{4}$/.test(token)||!confirm('手機上顯示的驗證數字是 '+token+' 嗎？確認後可遠端扣分。'))return c.close()
+bind(c,false)})
+function bind(c,isPhone){
+link=c
+function ready(){if(c!==link)return;notice('已配對，等待遊戲資料');if(!isPhone){c.send({ready:true});broadcast()}}
+c.on('open',ready);if(c.open)ready()
+c.on('data',m=>{if(link!==c||!m)return
+if(isPhone){if(m.ready)return notice('配對成功，等待開局');last=m;notice('已連線・當局分數');$('#control').innerHTML=actions(m.rows,m.log,m.over)}
+else if(g&&m.id===g.id)changeScore(m.n,m.d)})
+c.on('close',()=>{if(link===c){disconnect();notice('連線中斷，請重新配對')}})
+c.on('error',()=>{if(link===c){disconnect();notice('網路無法連線，請重新配對')}})
+}}
+catch{notice('無法載入連線服務，可在遊戲端直接管理分數。')}}
+if(remote){$('header button').hidden=true;main.innerHTML='<div class=paper><h2>老師端・即時管理</h2><input id=code inputmode=numeric maxlength=8 placeholder="遊戲端 8 位配對碼"><button class=go onclick="connect(true)">連線</button><p id=net>在投影裝置點「老師管理」產生配對碼。</p><section id=control></section></div>'}
+else g?play():setup()
+</script></html>
