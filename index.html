@@ -137,8 +137,9 @@ for (let n=2;n<=9;n++) {
 function multiplicationPool() {
  const ranges=[...$('ranges').querySelectorAll('input:checked')].map(el=>Number(el.value));
  const pool=[];
- for (const a of ranges) for (let b=1;b<=9;b++) pool.push({a,b,op:'×'});
- if ($('ones').checked) {
+ const includeOne=$('ones').checked;
+ for (const a of ranges) for (let b=includeOne?1:2;b<=9;b++) pool.push({a,b,op:'×'});
+ if (includeOne) {
   for (let b=1;b<=9;b++) pool.push({a:1,b,op:'×'});
   for (let a=2;a<=9;a++) pool.push({a,b:1,op:'×'});
  }
