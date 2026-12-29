@@ -18,10 +18,10 @@ body{background:#158899;color:#163e51;padding:1vw 2vw;font-family:"Microsoft Jhe
 <use href="#tree" x="242" y="425"/><use href="#tree" x="310" y="513"/><use href="#tree" x="406" y="580"/><use href="#tree" x="501" y="320"/><use href="#tree" x="1145" y="416"/><use href="#tree" x="960" y="391"/><use href="#tree" x="1134" y="581"/><use href="#tree" x="920" y="606"/><use href="#tree" x="580" y="626"/><use href="#tree" x="365" y="329"/><use href="#tree" x="465" y="287"/><use href="#tree" x="985" y="303"/>
 <g class="boat"><use href="#ship" x="145" y="715"/><use href="#ship" x="1210" y="269"/></g></svg>
 <header><h1>🏝️ 金門小島大富翁</h1><div><button onclick="manage()">老師管理</button> <button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">全螢幕</button></div></header><main></main><dialog id="pop"></dialog><dialog id="admin"></dialog><p id=status></p><script>
-const $=s=>document.querySelector(s),main=$('main'),pop=$('dialog'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],seq=n=>Array.from({length:n},(_,i)=>i),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),colors=['#f68f71','#edbc47','#5ab9a3','#75b4ee','#ab92e1','#ed8db1'],units=['200以內的數','二位數直式加減','量長度','加減關係','面積比較','兩步驟加減','2、5、4、8的乘法','幾時幾分','3、6、9、7的乘法','容量與重量'],key='km2a.v3'
+const $=s=>document.querySelector(s),main=$('main'),pop=$('dialog'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],seq=n=>Array.from({length:n},(_,i)=>i),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),colors=['#f68f71','#edbc47','#5ab9a3','#75b4ee','#ab92e1','#ed8db1'],units=['200以內的數','二位數直式加減','量長度','加減關係','面積比較','兩步驟加減','2、5、4、8的乘法','幾時幾分','3、6、9、7的乘法','容量與重量'],key='km2a.v3',trial=new URLSearchParams(location.search).has('trial')
 let cfg={ps:[1,2,3,4,6,7].map((n,i)=>({n,name:n+'號',on:true,l:1,a:[i%4,i%5,i%3,i%4,i%3,i]})),u:[5,6,7,8,9],mode:0,minutes:20,rounds:5,auto:false},g
-try{let v=JSON.parse(localStorage.getItem(key));if(v){cfg=v.cfg;g=v.g}}catch{}
-function save(){broadcast();try{localStorage.setItem(key,JSON.stringify({cfg,g}))}catch{ $('#status').textContent='瀏覽器無法儲存，請勿重新整理'}}
+try{let v=!trial&&JSON.parse(localStorage.getItem(key));if(v){cfg=v.cfg;g=v.g}}catch{}
+function save(){broadcast();if(trial)return;try{localStorage.setItem(key,JSON.stringify({cfg,g}))}catch{ $('#status').textContent='瀏覽器無法儲存，請勿重新整理'}}
 function face(p,w=88){
 let [s,h,e,m,x,c]=p.a,hair=['#382f37','#704532','#323b57','#482838','#98583b'][h],skin=['#ffe1be','#f2bc8b','#cb8862','#985e47'][s]
 return `<svg width="${w}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="${colors[c]}"/><path fill="${hair}" d="M11 77Q1 5 50 6Q98 4 89 77Z"/><g fill="${skin}"><circle cx="16" cy="56" r="9"/><circle cx="84" cy="56" r="9"/><rect x="16" y="17" width="68" height="72" rx="32"/></g><path fill="${hair}" d="${['M14 46Q4 8 48 8T86 46L59 26Q42 42 14 46','M12 40Q10 5 51 7T87 40H56L50 29L47 40Z','M13 43L8 18L28 22L37 3L50 15L71 3L72 20L90 17L84 45Q45 19 13 43','M12 54Q6 7 51 7T88 50Q63 46 45 22Q39 41 12 54','M12 41Q0 23 22 21Q19 3 41 11Q55 -2 66 13Q86 9 84 26Q99 38 80 42L52 27Z'][h]}"/><g stroke="#322d39" stroke-width="3" fill="none" stroke-linecap="round">${[34,66].map(i=>e==1?`<path d="M${i-6} 55q6 -10 12 0"/>`:`<ellipse cx="${i}" cy="53" rx="${e?5:2}" ry="5" fill="#322d39"/>`).join('')}<path d="M41 69${['q9 10 18 0','h18','q9 16 18 0Z','q4 6 9 0q4 6 9 0'][m]}"/>${x==1?'<circle cx="33" cy="54" r="12"/><circle cx="67" cy="54" r="12"/><path d="M45 54h10"/>':''}</g>${x==2?'<path fill="#fff177" d="M73 9l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1Z"/>':''}</svg>`}
@@ -165,9 +165,9 @@ function actions(rows,log,over){return (over?'本局已結束':rows.map(([n,s])=
 function adjust(n,d){if(!confirm('確認為 '+n+' 號'+(d<0?'扣除':'補回')+' 1 分？'))return
 if(!remote)return changeScore(n,d)
 if(link?.open&&last)link.send({id:last.id,n,d});else alert('連線中斷，請重新配對')}
-function manage(){if(remote||busy||!unlock())return
-if(!pin){let s=prompt('請老師設定本堂課 4～8 位數密碼，設定時請先暫停投影。重新載入會解除管理鎖。');if(!/^\d{4,8}$/.test(s||''))return;pin=s}
-panel();admin.showModal()}
+function manage(){if(remote||busy)return
+admin.innerHTML='<form id="login"><h2>老師管理</h2><p>'+(pin?'請輸入本堂課密碼':'請先暫停投影，設定本堂課 4～8 位數密碼。重新載入將解除管理鎖。')+'</p><input type=password autocomplete=off inputmode=numeric pattern="[0-9]{4,8}" maxlength=8 required aria-label="本堂課密碼"><p id=warning></p><button type=button onclick="admin.close()">取消</button> <button class=go>進入管理</button></form>'
+admin.showModal();let field=$('#login input');field.focus();$('#login').onsubmit=e=>{e.preventDefault();if(pin&&field.value!==pin){$('#warning').textContent='密碼不正確';return}pin=field.value;panel()}}
 function panel(){admin.innerHTML='<div class=row><b>老師管理</b><button onclick="admin.close()">關閉</button></div>'+(g?actions(g.ps.map(p=>[p.n,p.score]),g.log,g.over):'<p>開局後可調整分數</p>')+'<hr><p id=net>'+esc(room)+'</p><button onclick="connect(false)">產生配對碼</button> <button onclick="disconnect();panel()">中斷連線</button><p>手機開啟老師端，輸入配對碼。核對手機顯示的驗證數字後才允許連線。請勿將配對碼投影給全班。</p>'}
 function notice(s){room=s;if($('#net'))$('#net').textContent=s;$('#status').textContent=link?.open?'● 老師已連線':peer?'正在配對或等待連線':''}
 function disconnect(){let old=peer;peer=null;link=null;last=null;old?.destroy();notice('已斷線');if(remote)$('#control').innerHTML=''}
@@ -199,5 +199,5 @@ c.on('error',()=>{if(link===c){disconnect();notice('網路無法連線，請重�
 }}
 catch{notice('無法載入連線服務，可在遊戲端直接管理分數。')}}
 if(remote){$('header button').hidden=true;main.innerHTML='<div class=paper><h2>老師端・即時管理</h2><input id=code inputmode=numeric maxlength=8 placeholder="遊戲端 8 位配對碼"><button class=go onclick="connect(true)">連線</button><p id=net>在投影裝置點「老師管理」產生配對碼。</p><section id=control></section></div>'}
-else g?play():setup()
+else {if(trial)$('h1').textContent='試玩・不存檔';g?play():setup()}
 </script></html>
