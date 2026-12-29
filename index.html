@@ -28,6 +28,7 @@ input[type=range]{width:130px}.number{width:75px;text-align:center}.adjust{displ
 .caption{text-align:center;color:var(--muted);margin:10px 0 16px;min-height:1.5em}.stage-settings{display:flex;justify-content:center;gap:12px 20px;flex-wrap:wrap;margin:14px 0}.center{justify-content:center}
 .history{display:flex;flex-wrap:wrap;gap:7px}.history span{background:#f4f8f6;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:1.1rem;font-weight:700}.history-title{font-size:1rem;color:var(--muted);margin:20px 0 8px}
 .done{text-align:center;padding:35px 15px}.done h2{font-size:clamp(3rem,9vw,6rem);color:#b63c36;margin-bottom:8px}.done p{color:var(--muted)}
+.catchup-box{margin:16px auto 20px;text-align:left;border:1px solid var(--line);border-radius:16px;background:#f8fbfa;padding:14px}.catchup-box h3{margin:0 0 5px;color:var(--ink)}.catchup-box>p{margin:0 0 12px;font-size:.96rem}.catchup-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;max-height:min(48vh,520px);overflow:auto;padding:2px 4px 2px 2px}.catchup-item{display:flex;align-items:center;gap:9px;min-height:62px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:clamp(1.05rem,2.3vw,1.35rem);font-weight:750}.catchup-number{flex:0 0 auto;color:var(--accent);font-size:.9rem}.catchup-expression{white-space:nowrap}.catchup-blank{display:inline-block;min-width:42px;border-bottom:2px solid #758796;vertical-align:baseline}
 table{width:100%;border-collapse:collapse;font-size:1.12rem}th,td{padding:10px;text-align:center;border-bottom:1px solid var(--line)}th{background:var(--soft)}td:last-child{color:var(--accent);font-weight:800}.table-wrap{overflow:auto;margin:15px 0}.error{color:#ad3535;font-weight:700}
 @media(max-width:600px){main{width:calc(100% - 18px);padding-top:12px}.range-grid{grid-template-columns:repeat(5,1fr)}.field{gap:6px}.question-area{min-height:180px}.actions button{flex:1 1 auto}}
 @media print{body{background:white}header,main>section,.no-print{display:none!important}main>#review{display:block!important;border:0;box-shadow:none;padding:0}main{width:100%;padding:0}tr{break-inside:avoid}}
@@ -92,6 +93,11 @@ table{width:100%;border-collapse:collapse;font-size:1.12rem}th,td{padding:10px;t
 </section>
 <section id="done" class="panel done hidden">
 <h2>筆放下</h2><p id="doneText"></p>
+<div class="catchup-box">
+<h3>補寫時間</h3>
+<p>請依照題號順序補寫剛才的題目。完成後再按「顯示答案」。</p>
+<div id="catchupList" class="catchup-list" aria-label="依照出題順序排列的題目"></div>
+</div>
 <div class="actions center"><button id="answers" class="primary">顯示答案</button><button id="download" class="secondary">下載紀錄</button><button id="again" class="quiet">再練習一次</button></div>
 </section>
 <section id="review" class="panel hidden">
@@ -315,6 +321,16 @@ function showQuestion(){
  if(session.voice)sayQuestion();else setCaption('請看算式，想好答案');
  startTick();
 }
+function renderCatchup(){
+ const list=$('catchupList');list.replaceChildren();
+ session.questions.forEach((q,index)=>{
+  const item=document.createElement('div');item.className='catchup-item';
+  const number=document.createElement('span');number.className='catchup-number';number.textContent='第 '+(index+1)+' 題';
+  const math=document.createElement('span');math.className='catchup-expression';math.textContent=expression(q)+' =';
+  const blank=document.createElement('span');blank.className='catchup-blank';blank.setAttribute('aria-label','答案空格');
+  item.append(number,math,blank);list.append(item);
+ });
+}
 function nextQuestion(){
  if(!session?.running||session.paused)return;
  clearMotion();stopSpeech();
@@ -322,7 +338,7 @@ function nextQuestion(){
  session.index++;
  if(session.index>=session.questions.length){
   session.running=false;saveShown(true);beep(true);
-  $('doneText').textContent='本次共完成 '+session.questions.length+' 題。'+(session.capped?'此範圍的不同答案已全部出完。':'');show('done');return;
+  $('doneText').textContent='本次共完成 '+session.questions.length+' 題。'+(session.capped?'此範圍的不同答案已全部出完。':'');renderCatchup();show('done');window.scrollTo({top:0,behavior:'smooth'});return;
  }
  beep();showQuestion();
 }
