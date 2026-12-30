@@ -131,7 +131,13 @@ while(true){let {value,done}=await reader.read();if(done)break;if((total+=value.
 return new Blob(parts).arrayBuffer()})
 off+=46+len+u(off+30)+u(off+32)}
 return files}
-function classify(t){
+function classify(t,body){
+if(/數字鐘|事件發生/.test(t))return 7
+if(/遞移律/.test(t))return 9
+if(/乘法擬題|先乘|再乘|包含除|連加算式/.test(t)){
+let n=body.match(/([2-9])\s*×/)?.[1]||body.match(/[2-9]/)?.[0]
+return '3697'.includes(n)?8:6
+}
 let k=t.match(/被乘數是\s*([0-9２-９二三四五六七八九])/)
 if(k)return '2458２４５８二四五八'.includes(k[1])?6:8
 if(/重量|容量|輕重|天平|裝水|容器|多重|比重/.test(t))return 9
@@ -142,13 +148,13 @@ if(/[3697三六九七]的乘法/.test(t))return 8
 return -1}
 function parseItem(lines){
 let key=lines.findIndex(s=>s.startsWith('《答案》')),id=lines.find(s=>s.startsWith('題號'))?.slice(3)||'無題號'
-let ans=lines[key]?.slice(4).trim(),type=lines.find(s=>s.startsWith('知識類型'))||'',u=classify(type)
+let ans=lines[key]?.slice(4).trim(),type=lines.find(s=>s.startsWith('知識類型'))||'',u=classify(type,lines[0])
 let body=lines.slice(0,key).join(' ').replace(/^[（(]\s*[）)]/,'').trim()
 let parts=body.split(/[①②③④]/).map(s=>s.trim().replace(/。$/,''))
 let reason=key<1||!/^[1234]$/.test(ans)?'答案格式':u<5?'單元待確認':body.includes('⚠')?'缺圖':parts.length!=5||!parts.every(Boolean)||new Set(parts.slice(1)).size!=4?'選項不完整':/下圖|如圖|看圖|圖中|右圖|左圖/.test(body)&&!body.includes('【圖')?'缺圖':''
 if(reason)return id+' '+reason
 let level=lines.find(s=>s.startsWith('難易度'))?.slice(-1)
-return {id,u,t:parts[0],choices:parts.slice(1),y:parts[+ans],level:/[DE]/.test(level)?2:/[AB]/.test(level)?0:1,h:lines.find(s=>s.startsWith('詳解'))?.slice(3)||''}}
+return {id,u,t:parts[0],choices:parts.slice(1),y:parts[+ans],level:/[DE難]/.test(level)?2:/[AB易]/.test(level)?0:1,h:lines.find(s=>s.startsWith('詳解'))?.slice(3)||''}}
 async function importBook(file){
 if(!file)return
 let out=$('#importNote');out.textContent='正在核對答案與附圖…'
@@ -160,16 +166,17 @@ if(!entry)throw Error('請選擇原始 ZIP 或題目與詳解.docx')
 zip=await unpack(await zip.get(entry)())}
 let xml=async path=>new DOMParser().parseFromString(dec.decode(await zip.get(path)()),'application/xml')
 let doc=await xml('word/document.xml'),rels=await xml('word/_rels/document.xml.rels')
-let images={},rel=new Map([...rels.documentElement.children].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]))
+let ids=new Map(),images={},rel=new Map([...rels.documentElement.children].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]))
 let rows=[],notes=[],lines=[],seen=new Set()
 for(let p of doc.getElementsByTagNameNS('*','body')[0].children){
 let s=''
 for(let el of p.querySelectorAll('*')){
 if(el.closest('Fallback')&&el.parentElement?.closest('AlternateContent')?.querySelector('Choice'))continue
-if(el.localName=='t')s+=el.textContent
+if(el.localName=='t')s+=el.textContent;else if(el.localName=='br')s+=' '
 if(['blip','imagedata'].includes(el.localName)){
-let id=el.getAttribute('r:embed')||el.getAttribute('r:id'),path='word/'+rel.get(id)
-if(!zip.has(path)||!/\.(png|jpe?g|gif)$/i.test(path)||!/^rId\d+$/.test(id)){s+='⚠';continue}
+let id=el.getAttribute('r:embed')||el.getAttribute('r:id'),path=new URL(rel.get(id),'https://doc.local/word/document.xml').pathname.slice(1)
+if(!zip.has(path)||!/\.(png|jpe?g|gif)$/i.test(path)){s+='⚠';continue}
+if(!ids.has(id))ids.set(id,'rId'+(ids.size+1));id=ids.get(id)
 if(!images[id]){
 let bytes=await zip.get(path)(),img=await createImageBitmap(new Blob([bytes])).catch(()=>null)
 if(!img){s+='⚠';continue}
@@ -187,7 +194,7 @@ else if(seen.has(item.id))notes.push(item.id+' 重複')
 else{seen.add(item.id);rows.push(item)}}}
 if(!rows.length)throw Error('未找到可核對的四選一題目，原題庫已保留')
 let obj={rows,notes,images};await keepBook(obj)
-school=rows;report=notes;pics=images;setup()
+school=rows;report=notes;pics=images;setup();$('#importNote').parentElement.open=true;$('#importNote').prepend('成功匯入 '+rows.length+' 題，略過 '+notes.length+' 題。 ')
 }catch(e){out.textContent='未完成匯入：'+e.message}}
 let pics={}
 function bookDB(){return new Promise((ok,no)=>{let req=indexedDB.open(poolKey,1);req.onupgradeneeded=()=>req.result.createObjectStore('books');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})}
