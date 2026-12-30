@@ -35,7 +35,7 @@ function card(p,i){return `<article style="--c:${colors[p.n==7?5:p.n==6?4:p.n-1]
 function styleFace(i,j,d){let p=cfg.ps[i];if(j<0)p.a=counts.map(n=>R(n));else p.a[j]=(p.a[j]+counts[j]+d)%counts[j];save();document.querySelectorAll('article')[i].outerHTML=card(p,i)}
 function setup(){view='setup';main.innerHTML=`<div class="row banner"><strong>01　選擇船員・設計你的造型</strong>${g?'<button onclick="play()">返回上一局</button>':''}</div><div class=cards>${cfg.ps.map(card).join('')}</div><div class=paper><details><summary>老師備課｜個別難度與自動調整</summary>${cfg.ps.map((p,i)=>`<label>${p.n}號 <select onchange="cfg.ps[${i}].l=+this.value;save()">${opts(['暖身','標準','挑戰'],p.l)}</select></label>`).join('')}<label><input type=checkbox ${cfg.auto?'checked':''} onchange="cfg.auto=this.checked;save()">連對或連錯兩題調整難度</label></details>
 `+`
-<div class=row>出題範圍・210 題＋圖像題 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
+<details><summary>第 6～10 單元・匯入學校題庫（目前 ${school.length} 題）</summary><p>選擇原始 ZIP 或「題目與詳解」Word 檔。只儲存在這台裝置的瀏覽器，成功後取代上次匯入內容，保留原有 210 題。</p><input type=file accept=".zip,.docx" onchange="importBook(this.files[0])"><p id=importNote>${[5,6,7,8,9].map(u=>'第'+(u+1)+'單元 '+school.filter(x=>x.u==u).length+' 題').join(' ／ ')}</p><details><summary>略過 ${report.length} 題</summary>${report.map(esc).join('<br>')}</details></details><div class=row>出題範圍・${210+school.length} 題＋圖像題 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
 
 <div class=row><label>模式 <select onchange="cfg.mode=+this.value;save();setup()">${opts(['回合制','時間制','不限時'],cfg.mode)}</select></label>
 ${cfg.mode==2?'由老師結算':`<label>${cfg.mode?'全班':'每人'} <input type=number min=1 max=120 style="width:90px" value="${cfg.mode?cfg.minutes:cfg.rounds}" onchange="this.value=cfg[cfg.mode?'minutes':'rounds']=Math.max(1,Math.min(120,Math.floor(+this.value)||1));save()"> ${cfg.mode?'分鐘':'回合'}</label>`}
@@ -111,6 +111,100 @@ if(ch=='空'&&tail.startsWith('空地'))v='ㄎㄨㄥˋ'
 if(!v)return ch
 let tone=v.match(/[ˇˋˊ˙]/)?.[0]||'',body=v.replace(tone,'')
 return '<span class="hz">'+ch+'<span aria-hidden="true" class="zy">'+[...body].map(x=>'<span>'+x+'</span>').join('')+'<i class="'+(tone=='˙'?'light':'')+'">'+tone+'</i></span></span>'})}
+
+const dec=new TextDecoder(),poolKey='km2a.school630'
+let school=[],report=[]
+async function unpack(data){
+let v=new DataView(data),u=i=>v.getUint16(i,true),w=i=>v.getUint32(i,true),p=data.byteLength-22,files=new Map()
+while(p>=0&&w(p)!=0x06054b50)p--
+if(p<0||u(p+10)>3000)throw Error('無法辨識壓縮檔')
+let off=w(p+16)
+for(let j=0;j<u(p+10);j++){
+if(w(off)!=0x02014b50)throw Error('壓縮目錄不完整')
+let len=u(off+28),name=dec.decode(data.slice(off+46,off+46+len)),m=u(off+10),size=w(off+20),raw=w(off+24),a=w(off+42)
+files.set(name,async()=>{
+if(raw>35000000||![0,8].includes(m))throw Error('檔案過大或不支援此壓縮格式')
+let start=a+30+u(a+26)+u(a+28),bytes=data.slice(start,start+size)
+if(!m)return bytes
+let stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')),reader=stream.getReader(),parts=[],total=0
+while(true){let {value,done}=await reader.read();if(done)break;if((total+=value.length)>raw){await reader.cancel();throw Error('解壓縮長度異常')}parts.push(value)}
+return new Blob(parts).arrayBuffer()})
+off+=46+len+u(off+30)+u(off+32)}
+return files}
+function classify(t){
+let k=t.match(/被乘數是\s*([0-9２-９二三四五六七八九])/)
+if(k)return '2458２４５８二四五八'.includes(k[1])?6:8
+if(/重量|容量|輕重|天平|裝水|容器|多重|比重/.test(t))return 9
+if(/時刻|時間|時鐘|鐘面|幾時|分鐘|時分|報時|時針|分針/.test(t))return 7
+if(/加減|兩步|二步|連加|連減|先加|先減/.test(t))return 5
+if(/[2458二四五八]的乘法/.test(t))return 6
+if(/[3697三六九七]的乘法/.test(t))return 8
+return -1}
+function parseItem(lines){
+let key=lines.findIndex(s=>s.startsWith('《答案》')),id=lines.find(s=>s.startsWith('題號'))?.slice(3)||'無題號'
+let ans=lines[key]?.slice(4).trim(),type=lines.find(s=>s.startsWith('知識類型'))||'',u=classify(type)
+let body=lines.slice(0,key).join(' ').replace(/^[（(]\s*[）)]/,'').trim()
+let parts=body.split(/[①②③④]/).map(s=>s.trim().replace(/。$/,''))
+let reason=key<1||!/^[1234]$/.test(ans)?'答案格式':u<5?'單元待確認':body.includes('⚠')?'缺圖':parts.length!=5||!parts.every(Boolean)||new Set(parts.slice(1)).size!=4?'選項不完整':/下圖|如圖|看圖|圖中|右圖|左圖/.test(body)&&!body.includes('【圖')?'缺圖':''
+if(reason)return id+' '+reason
+let level=lines.find(s=>s.startsWith('難易度'))?.slice(-1)
+return {id,u,t:parts[0],choices:parts.slice(1),y:parts[+ans],level:/[DE]/.test(level)?2:/[AB]/.test(level)?0:1,h:lines.find(s=>s.startsWith('詳解'))?.slice(3)||''}}
+async function importBook(file){
+if(!file)return
+let out=$('#importNote');out.textContent='正在核對答案與附圖…'
+try{
+let zip=await unpack(await file.arrayBuffer())
+if(!zip.has('word/document.xml')){
+let entry=[...zip.keys()].find(n=>n.endsWith('詳解.docx'))
+if(!entry)throw Error('請選擇原始 ZIP 或題目與詳解.docx')
+zip=await unpack(await zip.get(entry)())}
+let xml=async path=>new DOMParser().parseFromString(dec.decode(await zip.get(path)()),'application/xml')
+let doc=await xml('word/document.xml'),rels=await xml('word/_rels/document.xml.rels')
+let images={},rel=new Map([...rels.documentElement.children].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]))
+let rows=[],notes=[],lines=[],seen=new Set()
+for(let p of doc.getElementsByTagNameNS('*','body')[0].children){
+let s=''
+for(let el of p.querySelectorAll('*')){
+if(el.closest('Fallback')&&el.parentElement?.closest('AlternateContent')?.querySelector('Choice'))continue
+if(el.localName=='t')s+=el.textContent
+if(['blip','imagedata'].includes(el.localName)){
+let id=el.getAttribute('r:embed')||el.getAttribute('r:id'),path='word/'+rel.get(id)
+if(!zip.has(path)||!/\.(png|jpe?g|gif)$/i.test(path)||!/^rId\d+$/.test(id)){s+='⚠';continue}
+if(!images[id]){
+let bytes=await zip.get(path)(),img=await createImageBitmap(new Blob([bytes])).catch(()=>null)
+if(!img){s+='⚠';continue}
+let cv=document.createElement('canvas'),ratio=Math.min(1,820/img.width,520/img.height)
+cv.width=Math.max(1,img.width*ratio);cv.height=Math.max(1,img.height*ratio);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);img.close()
+images[id]=cv.toDataURL('image/webp',.9)}
+s+='【圖'+id+'】'}}
+s=s.trim()
+if(/^.*、.*題.*每答/.test(s)){lines=[];continue}
+if(s)lines.push(s)
+if(s.startsWith('題號')){
+let item=parseItem(lines);lines=[]
+if(typeof item=='string')notes.push(item)
+else if(seen.has(item.id))notes.push(item.id+' 重複')
+else{seen.add(item.id);rows.push(item)}}}
+if(!rows.length)throw Error('未找到可核對的四選一題目，原題庫已保留')
+let obj={rows,notes,images};await keepBook(obj)
+school=rows;report=notes;pics=images;setup()
+}catch(e){out.textContent='未完成匯入：'+e.message}}
+let pics={}
+function bookDB(){return new Promise((ok,no)=>{let req=indexedDB.open(poolKey,1);req.onupgradeneeded=()=>req.result.createObjectStore('books');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})}
+async function keepBook(obj){let db=await bookDB();await new Promise((ok,no)=>{let tx=db.transaction('books','readwrite');tx.objectStore('books').put(obj,1);tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});db.close()}
+async function restoreBook(){try{let db=await bookDB();let req=db.transaction('books').objectStore('books').get(1);req.onsuccess=()=>{if(req.result){school=req.result.rows;report=req.result.notes;pics=req.result.images;if(view=='setup'&&!remote&&$('#importNote'))setup();else if(g?.q?.source&&!remote)ask()}db.close()}}catch{}}
+function showText(s){return String(s).split(/(【圖rId\d+】)/).map(x=>{if(/^【圖rId\d+】$/.test(x)){let src=pics[x.slice(2,-1)];return src&&src.startsWith('data:image/webp;base64,')?'<img alt="附圖" style="max-width:100%;max-height:220px;vertical-align:middle" src="'+src+'">':'（附圖載入中）'}return zhu(esc(x))}).join('')}
+function schoolDraw(u,l){
+let extra=school.filter(q=>q.u==u)
+if(!extra.length)return draw(u,l)
+g.paper??={};let used=g.paper[u]??=[]
+if(used.length>=extra.length)used=g.paper[u]=[]
+let left=extra.filter(q=>!used.includes(q.id)),match=left.filter(q=>q.level==l)
+g.rotate??={};g.rotate[u]=(g.rotate[u]||0)+1
+if(g.rotate[u]%3===0||!left.length)return draw(u,l)
+let q=pick(match.length?match:left);used.push(q.id)
+return {...q,source:true,art:'',unit:''}}
+Object.assign(phones,{'應':'ㄧㄥ','填':'ㄊㄧㄢˊ','什':'ㄕㄣˊ','麼':'˙ㄇㄜ','符':'ㄈㄨˊ','為':'ㄨㄟˊ','夾':'ㄐㄧㄚˊ','心':'ㄒㄧㄣ','乾':'ㄍㄢ'})
 function draw(u,l){
 g.used??={};let deck=g.used[u]??=[],all=bank[u].map((_,i)=>i)
 if([2,4,7].includes(u))all.push(21,22,23)
@@ -161,12 +255,12 @@ for(let i=0;i<d;i++){if(g.over)return;p.pos=(p.pos+1)%40;$('#board').innerHTML=t
 if(g.over)return
 if(!p.bag.length)p.bag=g.u.slice()
 let u=p.bag.splice(R(p.bag.length),1)[0],q
-q=draw(u,p.l)
+q=schoolDraw(u,p.l)
 g.q={...q,d};busy=false;save();play()}
 pop.oncancel=e=>e.preventDefault()
 function ask(){
 let p=cur(),q=g.q,n=g.land[p.pos]
-pop.innerHTML=`<div>${face(p,46)} ${esc(p.name)}　🎲 ${q.d} 步・第 ${p.pos+1} 站　${n?(n==p.n?'自己的地盤':n+' 號的地盤'):'無人占領'}</div><div class=q>${zhu(q.t)}</div>${q.art}`+(q.done?`<h2>${q.message}</h2><p>${zhu("正確答案")}　${zhu(q.y+q.unit)}</p><p>${q.h}</p><button class=go onclick="next()">${g.turn+1===g.total?'看成果':'下一位 →'}</button>`:`<div class=answers>${q.choices.map((x,i)=>`<button class=ans onclick="answer(${i})">${'ABCD'[i]}　${zhu(x+q.unit)}</button>`).join('')}</div>`)
+pop.innerHTML=`<div>${face(p,46)} ${esc(p.name)}　🎲 ${q.d} 步・第 ${p.pos+1} 站　${n?(n==p.n?'自己的地盤':n+' 號的地盤'):'無人占領'}</div><div class=q>${showText(q.t)}</div>${q.art}`+(q.done?`<h2>${q.message}</h2><p>${zhu("正確答案")}　${showText(q.y+q.unit)}</p><p>${showText(q.h)}</p><button class=go onclick="next()">${g.turn+1===g.total?'看成果':'下一位 →'}</button>`:`<div class=answers>${q.choices.map((x,i)=>`<button class=ans onclick="answer(${i})">${'ABCD'[i]}　${showText(x+q.unit)}</button>`).join('')}</div>`)
 if(!pop.open)pop.showModal();pop.scrollTop=0}
 function answer(i){
 if(expired()||!g.q||g.q.done)return
@@ -228,5 +322,5 @@ c.on('error',()=>{if(link===c){disconnect();notice('網路無法連線，請重�
 }}
 catch{notice('無法載入連線服務，可在遊戲端直接管理分數。')}}
 if(remote){$('header button').hidden=true;main.innerHTML='<div class=paper><h2>老師端・即時管理</h2><input id=code inputmode=numeric maxlength=8 placeholder="遊戲端 8 位配對碼"><button class=go onclick="connect(true)">連線</button><p id=net>在投影裝置點「老師管理」產生配對碼。</p><section id=control></section></div>'}
-else {if(trial)$('h1').textContent='試玩・不存檔';g?play():setup()}
+else {if(trial)$('h1').textContent='試玩・不存檔';g?play():setup();restoreBook()}
 </script></html>
