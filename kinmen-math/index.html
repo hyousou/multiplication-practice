@@ -20,8 +20,26 @@ body{background:#158899;color:#163e51;padding:1vw 2vw;font-family:"Microsoft Jhe
 <header><h1>🏝️ 金門小島大富翁</h1><div><button onclick="manage()">老師管理</button> <button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">全螢幕</button></div></header><main></main><dialog id="pop"></dialog><dialog id="admin"></dialog><p id=status></p><script>
 const $=s=>document.querySelector(s),main=$('main'),pop=$('dialog'),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],seq=n=>Array.from({length:n},(_,i)=>i),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),colors=['#f68f71','#edbc47','#5ab9a3','#75b4ee','#ab92e1','#ed8db1'],units=['200以內的數','二位數直式加減','量長度','加減關係','面積比較','兩步驟加減','2、5、4、8的乘法','幾時幾分','3、6、9、7的乘法','容量與重量'],key='km2a.v3',trial=new URLSearchParams(location.search).has('trial')
 let cfg={ps:[1,2,3,4,6,7].map((n,i)=>({n,name:n+'號',on:true,l:1,a:[i%4,i%5,i%3,i%4,i%3,i]})),u:[5,6,7,8,9],mode:0,minutes:20,rounds:5,auto:false},g
-try{let v=!trial&&JSON.parse(localStorage.getItem(key));if(v){cfg=v.cfg;g=v.g}}catch{}
-function save(){broadcast();if(trial)return;try{localStorage.setItem(key,JSON.stringify({cfg,g}))}catch{ $('#status').textContent='瀏覽器無法儲存，請勿重新整理'}}
+
+const saveKey='kinmen-math.progress',backupKey=saveKey+'.previous'
+function validSave(v){return v&&v.cfg&&Array.isArray(v.cfg.ps)&&v.cfg.ps.length==6&&(!v.g||(Array.isArray(v.g.ps)&&v.g.ps.length>0&&Array.isArray(v.g.land)&&v.g.land.length==40&&Number.isInteger(v.g.turn)))}
+function readSave(){for(let k of [saveKey,backupKey,key])try{let v=JSON.parse(localStorage.getItem(k));if(validSave(v)&&(!v.schema||v.schema===1)){cfg={...cfg,...v.cfg};g=v.g||null;if(g){g.log??=[];g.used??={};g.ps.forEach(p=>{p.bag??=[];p.seen??=[];p.stats??=units.map(()=>[0,0,0])});if(g.end&&!g.over){g.end=Date.now()+(v.remaining??Math.max(0,g.end-(v.savedAt||Date.now())))}}return}}catch{}}
+if(!trial&&location.hash!=='#teacher')readSave()
+let saveFailure=false
+function snapshot(){return {schema:1,savedAt:Date.now(),cfg,g,remaining:g?.end&&!g.over?Math.max(0,g.end-Date.now()):null}}
+function save(){broadcast();if(trial||remote)return;try{let prev=localStorage.getItem(saveKey);if(prev&&validSave(JSON.parse(prev)))localStorage.setItem(backupKey,prev);localStorage.setItem(saveKey,JSON.stringify(snapshot()));saveFailure=false;$('#status').textContent='✓ 進度已儲存'}catch{saveFailure=true;$('#status').textContent='儲存失敗，請立即匯出備份'}}
+function checkpoint(){if(!trial&&!remote&&!saveFailure)save()}
+window.addEventListener('pagehide',checkpoint)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()})
+setInterval(checkpoint,15000)
+async function exportProgress(){try{let payload={...snapshot(),kind:'kinmen-math-backup',book:{rows:school,notes:report,images:pics}},blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='數學大富翁_進度備份_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){alert('備份失敗：'+e.message)}}
+async function restoreProgress(file){if(!file)return
+try{if(file.size>40000000)throw Error('檔案過大');let v=JSON.parse(await file.text());if(v.kind!=='kinmen-math-backup'||v.schema!==1||!validSave(v))throw Error('存檔格式不相容')
+if(v.book&&(!Array.isArray(v.book.rows)||!Array.isArray(v.book.notes)||typeof v.book.images!=='object'))throw Error('題庫格式不完整')
+if(!confirm('要用這份備份接續遊戲嗎？目前進度會保留在上一份備份。'))return
+if(v.book){await keepBook(v.book);school=v.book.rows;report=v.book.notes;pics=v.book.images}
+cfg=v.cfg;g=v.g;if(g?.end&&!g.over)g.end=Date.now()+Math.max(0,v.remaining||0);save();pop.close();admin.close();g?play():setup()
+}catch(e){alert('無法還原：'+e.message)}}
 function face(p,w=88){
 let [s,h,e,m,x,c]=p.a,hair=['#382f37','#704532','#323b57','#482838','#98583b'][h],skin=['#ffe1be','#f2bc8b','#cb8862','#985e47'][s]
 return `<svg width="${w}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="${colors[c]}"/><path fill="${hair}" d="M11 77Q1 5 50 6Q98 4 89 77Z"/><g fill="${skin}"><circle cx="16" cy="56" r="9"/><circle cx="84" cy="56" r="9"/><rect x="16" y="17" width="68" height="72" rx="32"/></g><path fill="${hair}" d="${['M14 46Q4 8 48 8T86 46L59 26Q42 42 14 46','M12 40Q10 5 51 7T87 40H56L50 29L47 40Z','M13 43L8 18L28 22L37 3L50 15L71 3L72 20L90 17L84 45Q45 19 13 43','M12 54Q6 7 51 7T88 50Q63 46 45 22Q39 41 12 54','M12 41Q0 23 22 21Q19 3 41 11Q55 -2 66 13Q86 9 84 26Q99 38 80 42L52 27Z'][h]}"/><g stroke="#322d39" stroke-width="3" fill="none" stroke-linecap="round">${[34,66].map(i=>e==1?`<path d="M${i-6} 55q6 -10 12 0"/>`:`<ellipse cx="${i}" cy="53" rx="${e?5:2}" ry="5" fill="#322d39"/>`).join('')}<path d="M41 69${['q9 10 18 0','h18','q9 16 18 0Z','q4 6 9 0q4 6 9 0'][m]}"/>${x==1?'<circle cx="33" cy="54" r="12"/><circle cx="67" cy="54" r="12"/><path d="M45 54h10"/>':''}</g>${x==2?'<path fill="#fff177" d="M73 9l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1Z"/>':''}</svg>`}
@@ -35,7 +53,7 @@ function card(p,i){return `<article style="--c:${colors[p.n==7?5:p.n==6?4:p.n-1]
 function styleFace(i,j,d){let p=cfg.ps[i];if(j<0)p.a=counts.map(n=>R(n));else p.a[j]=(p.a[j]+counts[j]+d)%counts[j];save();document.querySelectorAll('article')[i].outerHTML=card(p,i)}
 function setup(){view='setup';main.innerHTML=`<div class="row banner"><strong>01　選擇船員・設計你的造型</strong>${g?'<button onclick="play()">返回上一局</button>':''}</div><div class=cards>${cfg.ps.map(card).join('')}</div><div class=paper><details><summary>老師備課｜個別難度與自動調整</summary>${cfg.ps.map((p,i)=>`<label>${p.n}號 <select onchange="cfg.ps[${i}].l=+this.value;save()">${opts(['暖身','標準','挑戰'],p.l)}</select></label>`).join('')}<label><input type=checkbox ${cfg.auto?'checked':''} onchange="cfg.auto=this.checked;save()">連對或連錯兩題調整難度</label></details>
 `+`
-<details><summary>第 6～10 單元・匯入學校題庫（目前 ${school.length} 題）</summary><p>選擇原始 ZIP 或「題目與詳解」Word 檔。只儲存在這台裝置的瀏覽器，成功後取代上次匯入內容，保留原有 210 題。</p><input type=file accept=".zip,.docx" onchange="importBook(this.files[0])"><p id=importNote>${[5,6,7,8,9].map(u=>'第'+(u+1)+'單元 '+school.filter(x=>x.u==u).length+' 題').join(' ／ ')}</p><details><summary>略過 ${report.length} 題</summary>${report.map(esc).join('<br>')}</details></details><div class=row>出題範圍・${210+school.length} 題＋圖像題 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
+<details><summary>第 6～10 單元・匯入學校題庫（目前 ${school.length} 題）</summary><p>選擇原始 ZIP 或「題目與詳解」Word 檔。只儲存在這台裝置的瀏覽器，成功後取代上次匯入內容，保留原有 210 題。</p><input type=file accept=".zip,.docx" onchange="importBook(this.files[0])"><p id=importNote>${[5,6,7,8,9].map(u=>'第'+(u+1)+'單元 '+school.filter(x=>x.u==u).length+' 題').join(' ／ ')}</p><details><summary>略過 ${report.length} 題</summary>${report.map(esc).join('<br>')}</details></details><details><summary>進度與備份</summary><p>遊戲會自動保存。更新後按「返回上一局」接續。限時模式離開期間停止計時。換裝置請先匯出完整備份。</p><button onclick="exportProgress()">匯出進度與題庫</button><label>還原備份 <input type=file accept=".json" onchange="restoreProgress(this.files[0])"></label></details><div class=row>出題範圍・${210+school.length} 題＋圖像題 <div><button onclick="range(0,5)">期中</button> <button onclick="range(5,10)">期末</button> <button onclick="range(0,10)">全冊</button> <button onclick="range(0,0)">清空</button></div></div><p>${units.map((t,i)=>`<label><input type=checkbox ${cfg.u.includes(i)?'checked':''} onchange="cfg.u=this.checked?[...cfg.u,${i}]:cfg.u.filter(n=>n!=${i});save()"> ${i+1}. ${t}</label>`).join('')}</p>
 
 <div class=row><label>模式 <select onchange="cfg.mode=+this.value;save();setup()">${opts(['回合制','時間制','不限時'],cfg.mode)}</select></label>
 ${cfg.mode==2?'由老師結算':`<label>${cfg.mode?'全班':'每人'} <input type=number min=1 max=120 style="width:90px" value="${cfg.mode?cfg.minutes:cfg.rounds}" onchange="this.value=cfg[cfg.mode?'minutes':'rounds']=Math.max(1,Math.min(120,Math.floor(+this.value)||1));save()"> ${cfg.mode?'分鐘':'回合'}</label>`}
@@ -229,6 +247,7 @@ let choices=[y];while(choices.length<(l?4:3))choices.push(pool.splice(l==2?0:R(p
 for(let i=choices.length-1;i;i--){let j=R(i+1);[choices[i],choices[j]]=[choices[j],choices[i]]}
 return {t,y,u,choices,h:'',art:'',unit:''}}
 function start(){
+if(!unlock())return
 if(!cfg.ps.some(p=>p.on)||!cfg.u.length)return alert('請至少選一位玩家和一個單元。')
 if(g&&!g.over&&!confirm('開始新局會取代目前進度，確定嗎？'))return
 let ps=cfg.ps.filter(p=>p.on).map(p=>({...p,a:p.a.slice(),pos:0,score:0,streak:0,stats:units.map(()=>[0,0,0]),bag:[],seen:[]}))
@@ -254,7 +273,7 @@ setInterval(()=>{if(!remote&&g&&!g.over&&!expired()&&$('#clock'))$('#clock').tex
 window.addEventListener('resize',()=>{if($('#board')&&!busy&&!pop.open)play()})
 async function roll(){
 if(busy||g.q||g.over||expired())return
-busy=true;let p=cur(),d=1+R(6),isle=$('#isle')
+save();busy=true;let p=cur(),d=1+R(6),isle=$('#isle')
 isle.innerHTML='<div class="die flying">'+dice[d-1]+'</div><br>骰子飛起來了！'
 for(let i=0;i<10;i++){await wait(85);if(g.over)return;isle.firstChild.textContent=dice[i==9?d-1:R(6)]}
 await wait(330)
