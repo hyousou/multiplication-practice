@@ -13,6 +13,9 @@ body{background:#158899;color:#163e51;padding:1vw 2vw;font-family:"Microsoft Jhe
 
 /* Opportunity and fate cards */
 .map-viewport .tile.special{background:var(--event-bg)!important;border:2px solid var(--event-edge);box-shadow:0 3px var(--event-edge);color:var(--event-text)}.map-viewport .tile.special.chance{--event-bg:#fff0bb;--event-edge:#d59a2c;--event-text:#83510c}.map-viewport .tile.special.fate{--event-bg:#eadffc;--event-edge:#9670c5;--event-text:#563b85}.map-viewport .tile.special b{font-size:clamp(11px,1.3vw,17px);font-weight:900;line-height:1.1;white-space:nowrap;align-self:start}.map-viewport .tile.special.active{outline-color:#ffb934}.map-viewport .tile.special i{top:auto;bottom:0;right:0}.map-event-label{display:inline-flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap;padding:3px 7px;border-radius:7px}.legend-chance{background:#fff0bb;color:#83510c}.legend-fate{background:#eadffc;color:#563b85}.event-card{border:3px solid #dca93d;border-radius:22px;max-width:580px;margin:16px auto;padding:20px;background:linear-gradient(150deg,#fff9e1,#fff0bb);color:#754314;animation:card-arrive .42s ease-out both;box-shadow:0 6px #a87b442f}.event-card.fate{border-color:#9670c5;background:linear-gradient(150deg,#f9f4ff,#eadffc);color:#563b85}.event-card h2{font-size:clamp(26px,4vw,42px);margin:10px 0}.event-card .event-icon{font-size:48px;line-height:1}.event-card .event-story{font-size:clamp(19px,2.5vw,25px);line-height:1.7;max-width:440px;margin:12px auto}.event-delta{display:inline-block;font-size:clamp(34px,6vw,60px);font-weight:900;padding:7px 25px;border-radius:16px;background:#fffdf7;border:2px solid #ffffff;color:#15744d;margin:6px 0}.event-delta.negative{color:#be4540}.event-score{font-size:19px;margin:8px 0 0}.event-note{font-size:16px;color:#49616a}.event-history{margin-top:12px;padding:10px 14px;background:#f4f4ed;border-radius:14px}.event-history li{font-size:15px;margin:5px 0}.event-history summary{cursor:pointer}@keyframes card-arrive{from{opacity:0;transform:translateY(22px) scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}@media(max-width:670px){.map-event-label{font-size:11px;padding:3px 5px}.map-viewport .tile.special b{font-size:10px}.event-card{padding:15px 9px}}@media(prefers-reduced-motion:reduce){.event-card{animation:none}}
+
+/* Rescue selection and result */
+.help-action{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.help-action small{color:#52736d}.help-button{background:#e0f2ff;border:2px solid #85bad8;color:#265d7e;padding:10px 22px}.help-panel{margin:12px auto 0;max-width:600px;background:#eaf6ff;border:2px solid #a0cde3;border-radius:18px;padding:14px;text-align:left;color:#234b65}.help-panel[hidden]{display:none}.help-panel .row{align-items:center;justify-content:center}.help-panel select{flex:1;min-width:145px}.help-panel p{font-size:16px;line-height:1.65;margin:4px 0 10px}.help-status{background:#eaf6ff;border:2px solid #87c0dd;color:#245e7c;border-radius:16px;padding:8px 12px;margin:12px auto;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.help-status .character{height:53px;width:auto}.help-status small{display:block;color:#396079}.rescue-result{padding:12px;margin:12px auto;background:#f0f8ee;border:2px solid #a3c8a3;color:#25613f;border-radius:15px}.rescue-result.failure{background:#fff0eb;border-color:#e6a69a;color:#9c392b}.rescue-result b{font-size:clamp(24px,4vw,36px)}.rescue-history{margin-top:12px;padding:10px 14px;background:#eaf6ff;border-radius:14px}.rescue-history li{font-size:15px;margin:5px 0}.rescue-history summary{cursor:pointer}@media(max-width:600px){.help-panel .row{flex-direction:column}.help-panel select,.help-panel button{width:100%}.help-action small{font-size:14px}}
 </style>
 <svg id="vista" viewBox="0 0 1440 920" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#187ea3"/><stop offset=".55" stop-color="#40c7c5"/><stop offset="1" stop-color="#126b9e"/></linearGradient>
@@ -87,7 +90,7 @@ function setup(){view='setup';main.innerHTML=`<div class="row banner"><strong>�
 
 <div class=row><label>模式 <select onchange="cfg.mode=+this.value;save();setup()">${opts(['回合制','時間制','不限時'],cfg.mode)}</select></label>
 ${cfg.mode==2?'由老師結算':`<label>${cfg.mode?'全班':'每人'} <input type=number min=1 max=120 style="width:90px" value="${cfg.mode?cfg.minutes:cfg.rounds}" onchange="this.value=cfg[cfg.mode?'minutes':'rounds']=Math.max(1,Math.min(120,Math.floor(+this.value)||1));save()"> ${cfg.mode?'分鐘':'回合'}</label>`}
-<button class=go onclick="start()">出發環島 →</button></div><details><summary>遊戲規則</summary>順時針前進，答對占領空地並得 1 分，自己的地盤也能得分。從連對第二題開始每次多得 1 分。到別人的地盤答對不計分、保留連答，答錯轉 1 分給地主，允許負分。答錯中斷連答。時間到立即停止，未作答的題目不計分。最高分獲勝，可並列。地圖有 4 格機會與 4 格命運，停在特殊格會抽取一張隨機事件卡，加減 1～2 分，接著仍須回答數學題；路過不觸發，特殊格仍可占領。事件不影響連答紀錄。</details></div>`}
+<button class=go onclick="start()">出發環島 →</button></div><details><summary>遊戲規則</summary>順時針前進，答對占領空地並得 1 分，自己的地盤也能得分。從連對第二題開始每次多得 1 分。到別人的地盤答對不計分、保留連答，答錯轉 1 分給地主，允許負分。答錯中斷連答。時間到立即停止，未作答的題目不計分。最高分獲勝，可並列。地圖有 4 格機會與 4 格命運，停在特殊格會抽取一張隨機事件卡，加減 1～2 分，接著仍須回答數學題；路過不觸發，特殊格仍可占領。事件不影響連答紀錄。答題前可無限次使用求救（每題指定一位其他玩家）。指定後由救援者代答：成功 ＋1 分，失敗 －1 分；若答錯且地盤屬於另一位非救援者的玩家，地主仍獲得 1 分。求救者本題不加扣分、不計入個人答題統計或連答；成功時空地仍由求救者占領。</details></div>`}
 function range(a,b){cfg.u=seq(b-a).map(i=>i+a);save();setup()}
 
 function question(u,l){
@@ -281,7 +284,7 @@ if(!unlock())return
 if(!cfg.ps.some(p=>p.on)||!cfg.u.length)return alert('請至少選一位玩家和一個單元。')
 if(g&&!g.over&&!confirm('開始新局會取代目前進度，確定嗎？'))return
 let ps=cfg.ps.filter(p=>p.on).map(p=>({...p,a:look(p),pos:0,score:0,streak:0,stats:units.map(()=>[0,0,0]),bag:[],seen:[]}))
-g={id:crypto.randomUUID(),ps,log:[],events:[],land:Array(40).fill(null),mode:cfg.mode,end:cfg.mode==1?Date.now()+60000*cfg.minutes:null,total:cfg.mode==0?ps.length*cfg.rounds:null,turn:0,u:cfg.u.slice(),auto:cfg.auto};save();play()}
+g={id:crypto.randomUUID(),ps,log:[],events:[],rescues:[],land:Array(40).fill(null),mode:cfg.mode,end:cfg.mode==1?Date.now()+60000*cfg.minutes:null,total:cfg.mode==0?ps.length*cfg.rounds:null,turn:0,u:cfg.u.slice(),auto:cfg.auto};save();play()}
 const cur=()=>g.ps[g.turn%g.ps.length]
 
 const icons=Array.from('⛵🌲🏯🐚🦀🍉🌻🏡🦋🐟🐬🌴🦁🌊🍦🌸🦜🐢🏰🌵'),dice=['⚀','⚁','⚂','⚃','⚄','⚅'],wait=n=>new Promise(r=>setTimeout(r,n))
@@ -390,24 +393,50 @@ let u=p.bag.splice(R(p.bag.length),1)[0],q
 q=schoolDraw(u,p.l)
 g.q={...q,d,event:drawEvent(p)};busy=false;save();play()}
 pop.oncancel=e=>e.preventDefault()
+function rescueOptions(p,q){
+ let candidates=g.ps.filter(x=>x.n!==p.n),helper=candidates.find(x=>x.n===q.rescuer)
+ if(helper)return `<div class=help-status>${face(helper,42)}<div><b>🛟 ${esc(helper.name)}（${helper.n} 號）正在救援</b><small>請由救援者作答・答對 ＋1 分，答錯 －1 分</small></div></div>`
+ return `<div class=help-action><button class=help-button onclick="toggleRescue()" ${candidates.length?'':'disabled'}>🛟 求救</button><small>${candidates.length?'不限次數・每題可指定一人':'單人遊戲無其他玩家可以求救'}</small></div>`+(candidates.length?`<div id=helpPanel class=help-panel hidden><p><b>選擇救援者</b><br>成功的分數給救援者，答錯由救援者扣 1 分。指定後由該名學生作答。</p><div class=row><select id=helpSelect aria-label="指定救援者"><option value="">請選擇其他玩家</option>${candidates.map(x=>`<option value="${x.n}">${x.n} 號・${esc(x.name)}</option>`).join('')}</select><button class=go onclick="selectRescuer()">確認求救</button><button onclick="toggleRescue()">取消</button></div></div>`:'')
+}
+function toggleRescue(){if(expired()||!g?.q||g.q.done||g.q.rescuer)return;let panel=$('#helpPanel');if(!panel)return;panel.hidden=!panel.hidden;if(!panel.hidden)$('#helpSelect').focus()}
+function selectRescuer(){
+ if(expired()||!g?.q||g.q.done||g.q.rescuer||(g.q.event&&!g.q.event.ack))return
+ let n=Number($('#helpSelect')?.value),p=cur(),h=g.ps.find(x=>x.n===n&&x.n!==p.n)
+ if(!h){$('#helpSelect')?.focus();return alert('請先選擇一位其他玩家救援。')}
+ g.q.rescuer=h.n;save();ask()
+}
+function applyRescue(p,h,q,ok,owner){
+ let delta=ok?1:-1,before=h.score,landBonus=null
+ h.score+=delta
+ if(ok&&!owner)g.land[p.pos]=p.n
+ if(!ok&&owner&&owner!==p&&owner!==h){owner.score++;landBonus=owner.n}
+ let record={turn:g.turn,requester:p.n,rescuer:h.n,pos:p.pos,ok,delta,before,after:h.score,landBonus}
+ g.rescues??=[];g.rescues.push(record)
+ g.log??=[];g.log.push(p.n+' 號求救 → '+h.n+' 號救援'+(ok?'成功':'失敗')+' '+scoreDelta(delta)+' 分'+(landBonus?'，'+landBonus+' 號地主 ＋1 分':''))
+ q.rescueResult=record
+ q.message=(ok?'救援成功！':'救援失敗！')+' '+esc(h.name)+' '+scoreDelta(delta)+' 分'+(ok&&!owner?'，'+esc(p.name)+' 占領空地':landBonus?'，'+landBonus+' 號地主 ＋1 分':'')
+}
 function ask(){
 let p=cur(),q=g.q,n=g.land[p.pos]
 if(q.event&&!q.event.ack)return showEvent(p,q)
-pop.innerHTML=`<div>${face(p,46)} ${esc(p.name)}　🎲 ${q.d} 步・第 ${p.pos+1} 站　${n?(n==p.n?'自己的地盤':n+' 號的地盤'):'無人占領'}</div><div class=q>${showText(q.t)}</div>${q.art}`+(q.done?`<h2>${q.message}</h2><p>${zhu("正確答案")}　${showText(q.y+q.unit)}</p><p>${showText(q.h)}</p><button class=go onclick="next()">${g.turn+1===g.total?'看成果':'下一位 →'}</button>`:`<div class=answers>${q.choices.map((x,i)=>`<button class=ans onclick="answer(${i})">${'ABCD'[i]}　${showText(x+q.unit)}</button>`).join('')}</div>`)
+let rescue=q.rescueResult,helper=g.ps.find(x=>x.n===q.rescuer&&x.n!==p.n)
+pop.innerHTML=`<div>${face(p,46)} ${esc(p.name)}　🎲 ${q.d} 步・第 ${p.pos+1} 站　${n?(n==p.n?'自己的地盤':n+' 號的地盤'):'無人占領'}</div><div class=q>${showText(q.t)}</div>${q.art}`+(q.done?`<h2>${q.message}</h2>${rescue?`<div class="rescue-result ${rescue.ok?'':'failure'}"><b>${scoreDelta(rescue.delta)} 分</b><div>${esc(helper?.name||rescue.rescuer+'號')}：${rescue.before} 分 → ${rescue.after} 分</div><small>求救者本題分數不變</small></div>`:''}<p>${zhu("正確答案")}　${showText(q.y+q.unit)}</p><p>${showText(q.h)}</p><button class=go onclick="next()">${g.turn+1===g.total?'看成果':'下一位 →'}</button>`:`${helper?rescueOptions(p,q):''}<div class=answers>${q.choices.map((x,i)=>`<button class=ans onclick="answer(${i})">${'ABCD'[i]}　${showText(x+q.unit)}</button>`).join('')}</div>${helper?'':rescueOptions(p,q)}`)
 if(!pop.open)pop.showModal();pop.scrollTop=0}
 function answer(i){
 if(expired()||!g.q||g.q.done||(g.q.event&&!g.q.event.ack))return
 let q=g.q,p=cur(),ok=q.choices[i]===q.y,owner=g.ps.find(x=>x.n===g.land[p.pos]),s=p.stats[q.u]
-q.done=true;s[0]++;if(ok)s[1]++
+q.done=true;let helper=g.ps.find(x=>x.n===q.rescuer&&x.n!==p.n)
+if(helper){applyRescue(p,helper,q,ok,owner)}else{
+s[0]++;if(ok)s[1]++
 p.run=ok?(p.run||0)+1:0;p.streak=ok?Math.max(0,p.streak)+1:Math.min(0,p.streak)-1
 if(g.auto&&Math.abs(p.streak)==2){p.l=Math.max(0,Math.min(2,p.l+Math.sign(p.streak)));p.streak=0}
 if(owner&&owner!==p){if(!ok){p.score--;owner.score++}q.message=ok?'答對！安全通過，不加扣分':'答錯，轉 1 分給 '+owner.n+' 號'}
 else if(ok){let add=p.run>1?2:1;p.score+=add;g.land[p.pos]=p.n;q.message=(owner?'守住地盤':'插旗成功')+(add==2?'！連答獎勵，共 ＋2 分':'！＋1 分')}
-else q.message='答錯了，分數不變'
+else q.message='答錯了，分數不變'}
 $('#scores').innerHTML=scoreboard();let tile=$('#board')?.querySelector('[data-cell="'+p.pos+'"]');if(tile&&g.land[p.pos]){let n=g.land[p.pos];tile.style.setProperty('--land',colors[cfg.ps.findIndex(x=>x.n===n)]);let flag=tile.querySelector('i');if(!flag){flag=document.createElement('i');tile.append(flag)}flag.textContent='⚑'+n}save();ask()}
 function next(){if(expired()||!g.q?.done)return;pop.close();g.turn++;g.q=null;if(g.turn===g.total)return finish();save();play()}
 function result(){view='result';let best=Math.max(...g.ps.map(p=>p.score))
-main.innerHTML='<div class=paper><h2>🏆 '+g.ps.filter(p=>p.score===best).map(p=>esc(p.name)).join('、')+'　'+best+' 分</h2><p>各單元答對題數／作答題數</p>'+g.ps.map(p=>`<hr>${face(p,52)} ${esc(p.name)}　${p.score} 分　⚑ ${g.land.filter(n=>n===p.n).length} 格<p>${p.stats.map(([n,a],i)=>n?units[i]+' '+a+'/'+n:'').filter(Boolean).join('　')}</p>`).join('')+(g.events?.length?'<details class=event-history><summary>機會與命運事件紀錄・'+g.events.length+' 次</summary><ul>'+g.events.map(e=>'<li>'+e.n+' 號・第 '+(e.pos+1)+' 站・'+eventNames[e.type]+'・'+esc(e.title)+'　'+scoreDelta(e.delta)+' 分</li>').join('')+'</ul></details>':'')+'<button class=go onclick="setup()">回到設定</button></div>'}
+main.innerHTML='<div class=paper><h2>🏆 '+g.ps.filter(p=>p.score===best).map(p=>esc(p.name)).join('、')+'　'+best+' 分</h2><p>各單元答對題數／作答題數</p>'+g.ps.map(p=>`<hr>${face(p,52)} ${esc(p.name)}　${p.score} 分　⚑ ${g.land.filter(n=>n===p.n).length} 格<p>${p.stats.map(([n,a],i)=>n?units[i]+' '+a+'/'+n:'').filter(Boolean).join('　')}</p>`).join('')+(g.events?.length?'<details class=event-history><summary>機會與命運事件紀錄・'+g.events.length+' 次</summary><ul>'+g.events.map(e=>'<li>'+e.n+' 號・第 '+(e.pos+1)+' 站・'+eventNames[e.type]+'・'+esc(e.title)+'　'+scoreDelta(e.delta)+' 分</li>').join('')+'</ul></details>':'')+(g.rescues?.length?'<details class=rescue-history><summary>求救與救援紀錄・'+g.rescues.length+' 次</summary><ul>'+g.rescues.map(e=>'<li>'+e.requester+' 號求救 → '+e.rescuer+' 號・救援'+(e.ok?'成功':'失敗')+'　'+scoreDelta(e.delta)+' 分</li>').join('')+'</ul></details>':'')+'<button class=go onclick="setup()">回到設定</button></div>'}
 
 function unlock(){if(busy)return false;return !pin||prompt('輸入本堂課老師密碼')===pin}
 function changeScore(n,d){
